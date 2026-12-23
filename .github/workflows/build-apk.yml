@@ -418,8 +418,13 @@ jobs:
                 cp "icon.png" "$out_dir/ic_launcher_round.png"
               fi
             done
-            ls -la android_build/app/src/main/res/mipmap-*/ic_launcher*.png
           fi
+
+          cd android_build
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type bin --no-daemon
+          fi
+          chmod +x gradlew
 
       - name: Build Debug APK
         run: |
@@ -427,7 +432,7 @@ jobs:
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           cd android_build
-          gradle assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
