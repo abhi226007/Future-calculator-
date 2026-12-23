@@ -31,8 +31,8 @@ jobs:
             mv "$ANDROID_HOME/cmdline-tools/temp/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
             rm -rf "$ANDROID_HOME/cmdline-tools/temp" /tmp/cmdlinetools.zip
           fi
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Create Gradle Wrapper & Android WebView Project
         run: |
@@ -45,13 +45,224 @@ jobs:
           mkdir -p android_build/app/src/main/assets
           mkdir -p android_build/gradle/wrapper
 
-          if [ -f "index.html" ]; then
-            cp index.html android_build/app/src/main/assets/index.html
-          elif [ -f "www/index.html" ]; then
-            cp www/index.html android_build/app/src/main/assets/index.html
-          else
-            echo "index.html not found" && exit 1
-          fi
+          cat << 'EOF' > android_build/app/src/main/assets/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Future Calculator & Billing</title>
+            <style>
+              :root {
+                --bg: #0f172a; --card: #1e293b; --card-2: #0b1220; --text: #f8fafc;
+                --muted: #94a3b8; --accent: #38bdf8; --accent-2: #22c55e; --danger: #ef4444; --border: #334155;
+              }
+              * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+              body { margin: 0; background: var(--bg); color: var(--text); }
+              header {
+                position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.96);
+                border-bottom: 1px solid var(--border); padding: 12px 14px;
+                display: flex; justify-content: space-between; align-items: center; gap: 8px;
+              }
+              .brand { font-weight: 700; font-size: 16px; }
+              .brand span { color: var(--accent); }
+              .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px 14px 0; max-width: 920px; margin: 0 auto; }
+              .tab-btn { padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; }
+              .tab-btn.active { background: var(--accent); color: #06121e; border-color: var(--accent); }
+              main { padding: 14px; max-width: 920px; margin: 0 auto; }
+              .panel { display: none; }
+              .panel.active { display: block; }
+              .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+              .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+              label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+              input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; }
+              button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 600; }
+              .btn-primary { background: var(--accent); color: #06121e; border-color: var(--accent); }
+              .btn-success { background: var(--accent-2); color: #06210f; border-color: var(--accent-2); }
+              .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+              .btn-sm { padding: 6px 10px; font-size: 12px; }
+              .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; color: #f8fafc; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+              .toast.show { opacity: 1; }
+              .calc-display { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: right; margin-bottom: 10px; }
+              .calc-expr { font-size: 13px; color: var(--muted); min-height: 18px; word-break: break-all; }
+              .calc-val { font-size: 32px; font-weight: 700; margin-top: 4px; word-break: break-all; }
+              .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+              .calc-grid button { padding: 16px; font-size: 18px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+              th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; font-size: 13px; }
+              th { color: var(--muted); font-weight: 600; }
+              .right { text-align: right; }
+              .totals { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 14px; }
+              .grand { font-size: 18px; font-weight: 700; color: var(--accent-2); }
+              .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+              .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--card-2); font-size: 12px; color: var(--muted); }
+              .emi-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+              .emi-stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+              .emi-stat .val { font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+              .print-sheet { display: none; }
+              .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.92); padding: 16px; overflow: auto; }
+              .preview-overlay.open { display: block; }
+              .preview-card { background: #fff; color: #000; border-radius: 12px; padding: 16px; max-width: 720px; margin: 0 auto; }
+              @media print {
+                header, .tabs, main, .no-print, .preview-overlay { display: none !important; }
+                body { background: #fff; color: #000; }
+                .print-sheet { display: block !important; padding: 10px; color: #000; }
+                .print-sheet.thermal { width: 76mm; margin: 0 auto; font-size: 12px; }
+                .print-sheet.a4 { width: 100%; font-size: 13px; }
+                .print-sheet table th, .print-sheet table td { border-bottom: 1px solid #444; color: #000; }
+              }
+            </style>
+          </head>
+          <body>
+            <header>
+              <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
+              <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
+            </header>
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="calc" onclick="switchTab('calc')">1. Calculator</button>
+              <button class="tab-btn" data-tab="billing" onclick="switchTab('billing')">2. Billing / Print</button>
+              <button class="tab-btn" data-tab="history" onclick="switchTab('history')">3. Saved Bills & History</button>
+              <button class="tab-btn" data-tab="emi" onclick="switchTab('emi')">4. EMI / Loan</button>
+            </div>
+            <main>
+              <section id="tab-calc" class="panel active">
+                <div class="card">
+                  <div class="calc-display">
+                    <div id="calc-expr" class="calc-expr"></div>
+                    <div id="calc-val" class="calc-val">0</div>
+                  </div>
+                  <div class="calc-grid">
+                    <button onclick="calcClear()">C</button><button onclick="calcBack()">⌫</button><button onclick="calcAppend('%')">%</button><button class="btn-primary" onclick="calcAppend('/')">÷</button>
+                    <button onclick="calcAppend('7')">7</button><button onclick="calcAppend('8')">8</button><button onclick="calcAppend('9')">9</button><button class="btn-primary" onclick="calcAppend('*')">×</button>
+                    <button onclick="calcAppend('4')">4</button><button onclick="calcAppend('5')">5</button><button onclick="calcAppend('6')">6</button><button class="btn-primary" onclick="calcAppend('-')">−</button>
+                    <button onclick="calcAppend('1')">1</button><button onclick="calcAppend('2')">2</button><button onclick="calcAppend('3')">3</button><button class="btn-primary" onclick="calcAppend('+')">+</button>
+                    <button onclick="calcAppend('0')">0</button><button onclick="calcAppend('.')">.</button><button class="btn-success" onclick="calcEquals()">=</button><button onclick="sendResultToBill()">To Bill</button>
+                  </div>
+                </div>
+              </section>
+              <section id="tab-billing" class="panel">
+                <div class="card">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong>Invoice Details</strong><span id="editing-badge" class="pill">New Bill</span>
+                  </div>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>Invoice No.</label><input id="inv-no" /></div>
+                    <div><label>Date</label><input id="inv-date" type="date" /></div>
+                    <div><label>Customer Name</label><input id="cust-name" list="cust-datalist" oninput="autofillCustomer()" /><datalist id="cust-datalist"></datalist></div>
+                    <div><label>Customer Phone</label><input id="cust-phone" /></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <strong>Items</strong>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>Item Name</label><input id="item-name" placeholder="Product / service" /></div>
+                    <div><label>Qty</label><input id="item-qty" type="number" min="0.01" step="any" value="1" /></div>
+                    <div><label>Rate (₹)</label><input id="item-rate" type="number" min="0" step="any" placeholder="0" /></div>
+                    <div style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" onclick="addItem()">+ Add Item</button></div>
+                  </div>
+                  <table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th><th></th></tr></thead><tbody id="items-body"></tbody></table>
+                  <div class="row" style="margin-top:12px;">
+                    <div><label>Discount (₹)</label><input id="inv-discount" type="number" min="0" step="any" value="0" oninput="renderTotals()" /></div>
+                    <div><label>GST (%)</label><select id="inv-gst" onchange="renderTotals()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+                    <div><label>Print Format</label><select id="print-format"><option value="a4">A4 Tally Bill</option><option value="thermal">80mm Thermal Slip</option></select></div>
+                  </div>
+                  <div class="totals">
+                    <div>Subtotal: ₹<span id="sum-sub">0.00</span></div>
+                    <div>Discount: −₹<span id="sum-disc">0.00</span></div>
+                    <div>GST: ₹<span id="sum-gst">0.00</span></div>
+                    <div class="grand">Grand Total: ₹<span id="sum-grand">0.00</span></div>
+                  </div>
+                  <div class="actions-bar">
+                    <button class="btn-success" onclick="saveBill()">Save Bill</button>
+                    <button class="btn-primary" onclick="printCurrentBill()">Print / Save PDF</button>
+                    <button onclick="startNewBill()">Reset / New</button>
+                  </div>
+                </div>
+              </section>
+              <section id="tab-history" class="panel">
+                <div class="card"><label>Search Bill or Customer</label><input id="history-search" oninput="renderHistory()" /></div>
+                <div class="card"><strong>Customer History Summary</strong><table><thead><tr><th>Customer</th><th class="right">Bills</th><th class="right">Total Spent</th></tr></thead><tbody id="customer-summary-body"></tbody></table></div>
+                <div class="card"><strong>Saved Bills</strong><table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table></div>
+                <div class="card">
+                  <strong>Shop / Business Profile</strong>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>Business Name</label><input id="shop-name" /></div>
+                    <div><label>Phone</label><input id="shop-phone" /></div>
+                    <div><label>GSTIN</label><input id="shop-gstin" /></div>
+                  </div>
+                  <div style="margin-top:10px;"><label>Address</label><textarea id="shop-address" rows="2"></textarea></div>
+                  <div style="margin-top:10px;"><label>Footer Note</label><input id="shop-note" /></div>
+                  <div class="actions-bar"><button class="btn-success" onclick="saveShop()">Save Shop Setup</button></div>
+                </div>
+              </section>
+              <section id="tab-emi" class="panel">
+                <div class="card">
+                  <strong>EMI / Loan Calculator</strong>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>Principal (₹)</label><input id="emi-principal" type="number" value="100000" oninput="calcEmi()" /></div>
+                    <div><label>Annual Interest (%)</label><input id="emi-rate" type="number" value="10.5" oninput="calcEmi()" /></div>
+                    <div><label>Tenure (Months)</label><input id="emi-months" type="number" value="12" oninput="calcEmi()" /></div>
+                  </div>
+                  <div class="emi-box">
+                    <div class="emi-stat"><label>Monthly EMI</label><div id="emi-monthly" class="val">₹0.00</div></div>
+                    <div class="emi-stat"><label>Total Interest</label><div id="emi-interest" class="val">₹0.00</div></div>
+                    <div class="emi-stat"><label>Total Payable</label><div id="emi-total" class="val">₹0.00</div></div>
+                  </div>
+                  <div class="actions-bar"><button class="btn-primary" onclick="sendEmiToBill()">Send EMI Total to Bill</button></div>
+                </div>
+              </section>
+            </main>
+            <div id="preview-overlay" class="preview-overlay">
+              <div class="preview-card">
+                <div id="preview-content"></div>
+                <div class="actions-bar" style="margin-top:14px;">
+                  <button class="btn-primary" onclick="triggerNativePrint()">Print / Save PDF</button>
+                  <button onclick="closePreview()">Close</button>
+                </div>
+              </div>
+            </div>
+            <div id="print-sheet" class="print-sheet"></div>
+            <div id="toast" class="toast"></div>
+            <script>
+              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1';
+              let calcExpr = '', currentItems = [], editingBillId = null;
+              function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2200); }
+              function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
+              function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop setup saved'); }
+              function loadBills() { try { return JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]'); } catch { return []; } }
+              function saveBillsList(list) { localStorage.setItem(STORAGE_BILLS, JSON.stringify(list)); }
+              function switchTab(name) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name)); if (name === 'history') renderHistory(); if (name === 'billing') refreshCustomerDatalist(); if (name === 'emi') calcEmi(); }
+              function calcAppend(ch) { calcExpr += ch; document.getElementById('calc-expr').textContent = calcExpr; try { const s = calcExpr.replace(/%/g, '/100'); if (/^[0-9+\-*/().%\s]+$/.test(s)) { const r = Function('"use strict";return (' + s + ')')(); if (Number.isFinite(r)) document.getElementById('calc-val').textContent = r; } } catch {} }
+              function calcClear() { calcExpr = ''; document.getElementById('calc-expr').textContent = ''; document.getElementById('calc-val').textContent = '0'; }
+              function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calc-expr').textContent = calcExpr; }
+              function calcEquals() { try { const r = Function('"use strict";return (' + calcExpr.replace(/%/g, '/100') + ')')(); document.getElementById('calc-val').textContent = Number.isFinite(r) ? r : 'Error'; calcExpr = Number.isFinite(r) ? String(r) : ''; } catch { document.getElementById('calc-val').textContent = 'Error'; } }
+              function sendResultToBill() { const val = parseFloat(document.getElementById('calc-val').textContent) || 0; startNewBill(false); currentItems.push({ name: 'Calculated Item', qty: 1, rate: val }); renderItems(); switchTab('billing'); showToast('Sent to bill'); }
+              function nextInvoiceNumber() { return 'INV-' + (101 + loadBills().length); }
+              function startNewBill(keepTab = true) { editingBillId = null; currentItems = []; document.getElementById('editing-badge').textContent = 'New Bill'; document.getElementById('inv-no').value = nextInvoiceNumber(); document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10); document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = ''; document.getElementById('inv-discount').value = 0; document.getElementById('inv-gst').value = '18'; renderItems(); if (!keepTab) switchTab('billing'); }
+              function addItem() { const name = document.getElementById('item-name').value.trim(); const qty = parseFloat(document.getElementById('item-qty').value) || 0; const rate = parseFloat(document.getElementById('item-rate').value) || 0; if (!name || qty <= 0) return showToast('Item name & qty daalo'); currentItems.push({ name, qty, rate }); document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = ''; renderItems(); showToast('Item added'); }
+              function removeItem(i) { currentItems.splice(i, 1); renderItems(); }
+              function getTotals() { const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0); const disc = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0); const gstPct = parseFloat(document.getElementById('inv-gst').value) || 0; const gst = (Math.max(0, sub - disc) * gstPct) / 100; return { sub, disc, gstPct, gst, grand: Math.max(0, sub - disc) + gst }; }
+              function renderItems() { document.getElementById('items-body').innerHTML = currentItems.map((it, i) => `<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty * it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join(''); renderTotals(); }
+              function renderTotals() { const t = getTotals(); document.getElementById('sum-sub').textContent = t.sub.toFixed(2); document.getElementById('sum-disc').textContent = t.disc.toFixed(2); document.getElementById('sum-gst').textContent = t.gst.toFixed(2); document.getElementById('sum-grand').textContent = t.grand.toFixed(2); }
+              function collectBillData() { const t = getTotals(); return { id: editingBillId || ('bill_' + Date.now()), invNo: document.getElementById('inv-no').value.trim() || nextInvoiceNumber(), date: document.getElementById('inv-date').value || new Date().toISOString().slice(0, 10), customerName: document.getElementById('cust-name').value.trim() || 'Walk-in Customer', customerPhone: document.getElementById('cust-phone').value.trim(), items: currentItems.map(x => ({ ...x })), discount: t.disc, gstPct: t.gstPct, subtotal: t.sub, gst: t.gst, grandTotal: t.grand, format: document.getElementById('print-format').value }; }
+              function saveBill() { if (!currentItems.length) return showToast('Kam se kam ek item add karo'); const bill = collectBillData(); const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id); if (idx >= 0) bills[idx] = bill; else bills.unshift(bill); saveBillsList(bills); editingBillId = bill.id; document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo; refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo); }
+              function editBill(id) { const b = loadBills().find(x => x.id === id); if (!b) return; editingBillId = b.id; currentItems = b.items.map(x => ({ ...x })); document.getElementById('editing-badge').textContent = 'Editing: ' + b.invNo; document.getElementById('inv-no').value = b.invNo; document.getElementById('inv-date').value = b.date; document.getElementById('cust-name').value = b.customerName; document.getElementById('cust-phone').value = b.customerPhone || ''; document.getElementById('inv-discount').value = b.discount || 0; document.getElementById('inv-gst').value = String(b.gstPct ?? 18); document.getElementById('print-format').value = b.format || 'a4'; renderItems(); switchTab('billing'); }
+              function deleteBill(id) { saveBillsList(loadBills().filter(b => b.id !== id)); renderHistory(); showToast('Bill deleted'); }
+              function refreshCustomerDatalist() { const names = [...new Set(loadBills().map(b => b.customerName).filter(Boolean))]; document.getElementById('cust-datalist').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join(''); }
+              function autofillCustomer() { const n = document.getElementById('cust-name').value.trim().toLowerCase(); const m = loadBills().find(b => (b.customerName || '').toLowerCase() === n && b.customerPhone); if (m && !document.getElementById('cust-phone').value) document.getElementById('cust-phone').value = m.customerPhone; }
+              function renderHistory() { const q = (document.getElementById('history-search').value || '').trim().toLowerCase(); const bills = loadBills(); const map = new Map(); for (const b of bills) { const k = (b.customerName || 'Walk-in Customer').trim(); const cur = map.get(k) || { name: k, count: 0, total: 0 }; cur.count++; cur.total += Number(b.grandTotal) || 0; map.set(k, cur); } document.getElementById('customer-summary-body').innerHTML = [...map.values()].sort((a,b) => b.total - a.total).map(c => `<tr><td>${esc(c.name)}</td><td class="right">${c.count}</td><td class="right">₹${c.total.toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="3">No history</td></tr>'; const f = bills.filter(b => !q || (b.invNo||'').toLowerCase().includes(q) || (b.customerName||'').toLowerCase().includes(q) || (b.customerPhone||'').toLowerCase().includes(q)); document.getElementById('bills-body').innerHTML = f.map(b => `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(2)}</td><td><button class="btn-sm" onclick="editBill('${b.id}')">Edit</button><button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Del</button></td></tr>`).join('') || '<tr><td colspan="4">No bills</td></tr>'; }
+              function buildInvoiceHtml() { const shop = loadShop(), bill = collectBillData(); return `<h2 style="margin:0 0 4px;">${esc(shop.name)}</h2><div>${esc(shop.address||'')}</div><div>${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}</div><hr/><div><strong>Invoice:</strong> ${esc(bill.invNo)} | <strong>Date:</strong> ${esc(bill.date)}</div><div><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''}</div><table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${it.rate.toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;"><div>Subtotal: ₹${bill.subtotal.toFixed(2)}</div><div>Discount: −₹${bill.discount.toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${bill.gst.toFixed(2)}</div><div style="font-size:16px;"><strong>Grand Total: ₹${bill.grandTotal.toFixed(2)}</strong></div></div><p style="text-align:center;margin-top:12px;">${esc(shop.note||'')}</p>`; }
+              function printCurrentBill() { if (!currentItems.length) return showToast('Pehle item add karo'); const bill = collectBillData(), html = buildInvoiceHtml(); const sheet = document.getElementById('print-sheet'); sheet.className = 'print-sheet ' + (bill.format === 'thermal' ? 'thermal' : 'a4'); sheet.innerHTML = html; document.getElementById('preview-content').innerHTML = html; document.getElementById('preview-overlay').classList.add('open'); triggerNativePrint(); }
+              function triggerNativePrint() { try { if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage(); else window.print(); } catch {} }
+              function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
+              function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
+              function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
+              function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
+            </script>
+          </body>
+          </html>
+          EOF
 
           cat << 'EOF' > android_build/settings.gradle
           rootProject.name = "FutureCalculator"
@@ -60,21 +271,13 @@ jobs:
 
           cat << 'EOF' > android_build/build.gradle
           buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.2.2'
-                  classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'
-              }
+            repositories { google(); mavenCentral() }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+              classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'
+            }
           }
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
+          allprojects { repositories { google(); mavenCentral() } }
           EOF
 
           cat << 'EOF' > android_build/gradle.properties
@@ -84,79 +287,57 @@ jobs:
 
           cat << 'EOF' > android_build/app/build.gradle
           plugins {
-              id 'com.android.application'
-              id 'org.jetbrains.kotlin.android'
+            id 'com.android.application'
+            id 'org.jetbrains.kotlin.android'
           }
-
           android {
-              namespace 'com.futurecalculator.app'
-              compileSdk 34
-
-              defaultConfig {
-                  applicationId "com.futurecalculator.app"
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
-              }
-
-              buildTypes {
-                  release {
-                      minifyEnabled false
-                  }
-              }
-
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
+            namespace 'com.futurecalculator.app'
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.futurecalculator.app"
+              minSdk 24
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+            buildTypes { release { minifyEnabled false } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+            kotlinOptions { jvmTarget = '17' }
           }
-
           dependencies {
-              implementation 'androidx.appcompat:appcompat:1.6.1'
-              implementation 'com.google.android.material:material:1.11.0'
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'com.google.android.material:material:1.11.0'
           }
           EOF
 
           cat << 'EOF' > android_build/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:allowBackup="true"
-                  android:label="Future Calculator"
-                  android:theme="@style/Theme.AppCompat.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
+            <application
+                android:allowBackup="true"
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:label="Future Calculator"
+                android:theme="@style/Theme.AppCompat.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
           </manifest>
           EOF
 
           cat << 'EOF' > android_build/app/src/main/res/values/strings.xml
-          <resources>
-              <string name="app_name">Future Calculator</string>
-          </resources>
+          <resources><string name="app_name">Future Calculator</string></resources>
           EOF
 
           cat << 'EOF' > android_build/app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="#040711">
-              <WebView
-                  android:id="@+id/futureCalcWebView"
-                  android:layout_width="match_parent"
-                  android:layout_height="match_parent" />
+              android:layout_width="match_parent" android:layout_height="match_parent" android:background="#040711">
+            <WebView android:id="@+id/futureCalcWebView" android:layout_width="match_parent" android:layout_height="match_parent" />
           </FrameLayout>
           EOF
 
@@ -164,7 +345,12 @@ jobs:
           package com.futurecalculator.app
 
           import android.annotation.SuppressLint
+          import android.content.Context
           import android.os.Bundle
+          import android.print.PrintAttributes
+          import android.print.PrintManager
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebChromeClient
           import android.webkit.WebSettings
           import android.webkit.WebView
           import android.webkit.WebViewClient
@@ -173,33 +359,47 @@ jobs:
           class MainActivity : AppCompatActivity() {
               private lateinit var webView: WebView
 
+              inner class PrintBridge {
+                  @JavascriptInterface
+                  fun printPage() {
+                      runOnUiThread {
+                          val pm = getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return@runOnUiThread
+                          val jobName = "Future_Calculator_Bill"
+                          pm.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().build())
+                      }
+                  }
+              }
+
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
-
                   webView = findViewById(R.id.futureCalcWebView)
                   val settings: WebSettings = webView.settings
                   settings.javaScriptEnabled = true
                   settings.domStorageEnabled = true
                   settings.allowFileAccess = true
-
+                  webView.addJavascriptInterface(PrintBridge(), "AndroidPrint")
+                  webView.webChromeClient = WebChromeClient()
                   webView.webViewClient = WebViewClient()
                   webView.loadUrl("file:///android_asset/index.html")
               }
 
               @Deprecated("Deprecated in Java")
               override fun onBackPressed() {
-                  if (this::webView.isInitialized && webView.canGoBack()) {
-                      webView.goBack()
-                  } else {
-                      super.onBackPressed()
-                  }
+                  if (this::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
               }
           }
           EOF
 
-                    gradle wrapper --gradle-version 8.4 --distribution-type bin --project-dir android_build
+          cat << 'EOF' > android_build/gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
+
           if [ -f "icon.png" ]; then
             rm -rf android_build/app/src/main/res/mipmap-anydpi-v26
             for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
@@ -218,18 +418,16 @@ jobs:
                 cp "icon.png" "$out_dir/ic_launcher_round.png"
               fi
             done
+            ls -la android_build/app/src/main/res/mipmap-*/ic_launcher*.png
           fi
 
-        
-          
       - name: Build Debug APK
         run: |
           set -e
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           cd android_build
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
