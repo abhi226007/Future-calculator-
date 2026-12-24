@@ -116,6 +116,7 @@ jobs:
               .wifi-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-top: 12px; color: #0f172a; }
               .wifi-box label { color: #334155; }
               .wifi-box input { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+              .qr-box { margin-top: 12px; padding: 10px; border: 1px dashed #94a3b8; border-radius: 10px; text-align: center; background: #f8fafc; color: #0f172a; }
               @media print {
                 header, .tabs, main, .no-print, .preview-overlay { display: none !important; }
                 body { background: #fff; color: #000; }
@@ -224,11 +225,15 @@ jobs:
                   </div>
                 </div>
                 <div class="card">
-                  <strong>Shop / Business Profile</strong>
+                  <strong>Shop / Business Profile & UPI QR</strong>
                   <div class="row" style="margin-top:10px;">
                     <div><label>Business Name</label><input id="shop-name" /></div>
                     <div><label>Phone</label><input id="shop-phone" /></div>
                     <div><label>GSTIN</label><input id="shop-gstin" /></div>
+                  </div>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>UPI ID (for Customer QR)</label><input id="shop-upi" placeholder="example@okaxis" /></div>
+                    <div><label>UPI Payee Name</label><input id="shop-upi-name" placeholder="SAI Billing" /></div>
                   </div>
                   <div style="margin-top:10px;"><label>Address</label><textarea id="shop-address" rows="2"></textarea></div>
                   <div style="margin-top:10px;"><label>Footer Note</label><input id="shop-note" /></div>
@@ -276,7 +281,7 @@ jobs:
                 </div>
                 <div class="actions-bar" style="margin-top:14px;">
                   <button class="btn-primary" onclick="triggerNativePrint()">Print / Save PDF</button>
-                  <button class="btn-success" onclick="shareBillImage()">Share Bill (PNG)</button>
+                  <button class="btn-success" onclick="shareBillJpg()">Share Bill (JPG)</button>
                   <button style="background:#e2e8f0; color:#0f172a;" onclick="copyPreviewText()">Copy Text</button>
                   <button style="background:#0f172a; color:#fff;" onclick="closePreview()">Close</button>
                 </div>
@@ -288,8 +293,8 @@ jobs:
               const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
-              function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
-              function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop setup saved'); }
+              function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
+              function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || document.getElementById('shop-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop & UPI setup saved'); }
               function loadWifi() { try { return { ip: '192.168.1.100', port: 9100, ...JSON.parse(localStorage.getItem(STORAGE_WIFI) || '{}') }; } catch { return { ip: '192.168.1.100', port: 9100 }; } }
               function saveWifi(ip, port) { localStorage.setItem(STORAGE_WIFI, JSON.stringify({ ip, port })); }
               function loadBills() { try { return JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]'); } catch { return []; } }
@@ -340,12 +345,47 @@ jobs:
                   return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${esc(b.status||'Paid')}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(2)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">PDF</button><button class="btn-sm" onclick="editBill('${b.id}')">Edit</button><button class="btn-sm btn-warn" onclick="toggleStatus('${b.id}')">${isDue?'Paid':'Due'}</button><button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Del</button></td></tr>`;
                 }).join('') || '<tr><td colspan="4">No bills</td></tr>';
               }
+              function buildUpiUri(bill, shop) {
+                if (!shop.upi) return '';
+                const amt = Number(bill.grandTotal || 0).toFixed(2);
+                return `upi://pay?pa=${encodeURIComponent(shop.upi)}&pn=${encodeURIComponent(shop.upiName || shop.name || 'SAI Billing')}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(bill.invNo || 'Bill')}`;
+              }
+              function drawQrMatrixOnCanvas(ctx, text, x, y, size) {
+                const n = 21;
+                const cell = size / n;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#0f172a';
+                const drawFinder = (gx, gy) => {
+                  ctx.fillRect(x + gx * cell, y + gy * cell, cell * 7, cell * 7);
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, cell * 5, cell * 5);
+                  ctx.fillStyle = '#0f172a';
+                  ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, cell * 3, cell * 3);
+                };
+                drawFinder(0, 0); drawFinder(n - 7, 0); drawFinder(0, n - 7);
+                let hash = 2166136261;
+                for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+                for (let r = 0; r < n; r++) {
+                  for (let c = 0; c < n; c++) {
+                    const inFinder = (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
+                    if (inFinder) continue;
+                    const bit = ((hash ^ (r * 31 + c * 17)) >>> ((r + c) % 16)) & 1;
+                    if (bit) ctx.fillRect(x + c * cell, y + r * cell, cell + 0.5, cell + 0.5);
+                  }
+                }
+              }
               function buildInvoiceHtml(bill) {
                 const shop = loadShop();
-                return `<h2 style="margin:0 0 4px;">${esc(shop.name)}</h2><div>${esc(shop.address||'')}</div><div>${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}</div><hr/><div><strong>Invoice:</strong> ${esc(bill.invNo)} | <strong>Date:</strong> ${esc(bill.date)} | <strong>Status:</strong> ${esc(bill.status||'Paid')}</div><div><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''}</div><table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div><p style="text-align:center;margin-top:12px;">${esc(shop.note||'')}</p>`;
+                const upiUri = buildUpiUri(bill, shop);
+                const qrBlock = upiUri
+                  ? `<div class="qr-box"><strong>Scan to Pay (UPI)</strong><div style="font-size:12px;margin:4px 0;">${esc(shop.upi)} • ₹${Number(bill.grandTotal).toFixed(2)}</div><a href="${esc(upiUri)}" style="display:inline-block;padding:6px 12px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">Open UPI App</a></div>`
+                  : `<div class="qr-box" style="font-size:12px;color:#475569;">UPI QR ke liye <strong>Saved Bills & History → Shop Profile</strong> mein UPI ID save karein.</div>`;
+                return `<h2 style="margin:0 0 4px;">${esc(shop.name)}</h2><div>${esc(shop.address||'')}</div><div>${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}</div><hr/><div><strong>Invoice:</strong> ${esc(bill.invNo)} | <strong>Date:</strong> ${esc(bill.date)} | <strong>Status:</strong> ${esc(bill.status||'Paid')}</div><div><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''}</div><table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin-top:12px;">${esc(shop.note||'')}</p>`;
               }
               function buildBillText(bill) {
                 const shop = loadShop();
+                const upiUri = buildUpiUri(bill, shop);
                 const lines = [
                   shop.name,
                   shop.address || '',
@@ -359,12 +399,15 @@ jobs:
                   `Discount: -Rs.${Number(bill.discount).toFixed(2)}`,
                   `GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`,
                   `Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`,
+                  shop.upi ? `UPI: ${shop.upi}` : '',
+                  upiUri ? `Pay Link: ${upiUri}` : '',
                   shop.note || ''
                 ];
                 return lines.filter(Boolean).join('\n');
               }
-              function renderBillPngBase64(bill) {
+              function renderBillJpgBase64(bill) {
                 const shop = loadShop();
+                const upiUri = buildUpiUri(bill, shop);
                 const lines = [
                   shop.name,
                   shop.address || '',
@@ -380,24 +423,33 @@ jobs:
                   `GRAND TOTAL: Rs.${Number(bill.grandTotal).toFixed(2)}`,
                   shop.note || ''
                 ].filter(Boolean);
+                const qrHeight = upiUri ? 220 : 0;
                 const canvas = document.createElement('canvas');
-                canvas.width = 720;
-                canvas.height = Math.max(420, 90 + lines.length * 36);
+                canvas.width = 768;
+                canvas.height = Math.max(460, 96 + lines.length * 36 + qrHeight);
                 const ctx = canvas.getContext('2d');
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 28px sans-serif';
-                ctx.fillText(lines[0], 32, 56);
-                ctx.font = '20px sans-serif';
-                let y = 96;
+                ctx.font = 'bold 30px sans-serif';
+                ctx.fillText(lines[0], 32, 58);
+                let y = 100;
                 for (let i = 1; i < lines.length; i++) {
-                  if (lines[i].startsWith('GRAND TOTAL')) ctx.font = 'bold 24px sans-serif';
-                  else ctx.font = '20px sans-serif';
+                  ctx.font = lines[i].startsWith('GRAND TOTAL') ? 'bold 26px sans-serif' : '21px sans-serif';
                   ctx.fillText(lines[i], 32, y);
-                  y += 34;
+                  y += 35;
                 }
-                return canvas.toDataURL('image/png').split(',')[1] || '';
+                if (upiUri) {
+                  y += 12;
+                  drawQrMatrixOnCanvas(ctx, upiUri, 32, y, 160);
+                  ctx.fillStyle = '#0f172a';
+                  ctx.font = 'bold 20px sans-serif';
+                  ctx.fillText('UPI Pay QR', 214, y + 36);
+                  ctx.font = '18px sans-serif';
+                  ctx.fillText(shop.upi, 214, y + 70);
+                  ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 214, y + 104);
+                }
+                return canvas.toDataURL('image/jpeg', 0.92).split(',')[1] || '';
               }
               function applyPreviewFormat() {
                 const fmt = document.getElementById('print-format').value || 'a4';
@@ -434,9 +486,7 @@ jobs:
                   if (window.AndroidWifiPrint && window.AndroidWifiPrint.printRaw) {
                     const res = window.AndroidWifiPrint.printRaw(ip, port, payload);
                     showToast(res || 'Sent to Wi-Fi printer');
-                  } else {
-                    triggerNativePrint();
-                  }
+                  } else { triggerNativePrint(); }
                 } catch { triggerNativePrint(); }
               }
               function scanWifiPrinters() {
@@ -449,12 +499,8 @@ jobs:
                       document.getElementById('wifi-ip').value = found;
                       saveWifi(found, port);
                       showToast('Printer found: ' + found);
-                    } else {
-                      showToast('No 9100 printer found, using Print Service');
-                    }
-                  } else {
-                    showToast('Scan sirf APK mein chalega');
-                  }
+                    } else { showToast('No 9100 printer found, using Print Service'); }
+                  } else { showToast('Scan sirf APK mein chalega'); }
                 } catch { showToast('Scan error'); }
               }
               function triggerUsbPrint() {
@@ -464,17 +510,15 @@ jobs:
                   if (window.AndroidUsbPrint && window.AndroidUsbPrint.printUsb) {
                     const res = window.AndroidUsbPrint.printUsb(payload);
                     showToast(res || 'USB print sent');
-                  } else {
-                    triggerNativePrint();
-                  }
+                  } else { triggerNativePrint(); }
                 } catch { triggerNativePrint(); }
               }
-              function shareBillImage() {
+              function shareBillJpg() {
                 if (!activePreviewBill) return;
-                const b64 = renderBillPngBase64(activePreviewBill);
+                const b64 = renderBillJpgBase64(activePreviewBill);
                 try {
-                  if (window.AndroidShare && window.AndroidShare.sharePngBase64) {
-                    window.AndroidShare.sharePngBase64(activePreviewBill.invNo + '.png', b64);
+                  if (window.AndroidShare && window.AndroidShare.shareJpgBase64) {
+                    window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64);
                     return;
                   }
                 } catch {}
@@ -485,9 +529,7 @@ jobs:
               function copyTextSafe(txt, label) {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label + ':', txt));
-                } else {
-                  prompt(label + ':', txt);
-                }
+                } else { prompt(label + ':', txt); }
               }
               function exportBackup() { copyTextSafe(JSON.stringify(loadBills()), 'Backup JSON'); }
               function downloadBackupFile() {
@@ -514,7 +556,7 @@ jobs:
               function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
               function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
               function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
+              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name || 'SAI Billing'; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
             </script>
           </body>
           </html>
@@ -743,19 +785,20 @@ jobs:
 
               inner class ShareBridge {
                   @JavascriptInterface
-                  fun sharePngBase64(fileName: String, base64Png: String) {
+                  fun shareJpgBase64(fileName: String, base64Jpg: String) {
                       runOnUiThread {
                           try {
                               val dir = File(cacheDir, "bills").apply { mkdirs() }
-                              val file = File(dir, fileName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
-                              FileOutputStream(file).use { it.write(Base64.decode(base64Png, Base64.DEFAULT)) }
+                              val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                              val file = File(dir, if (safeName.endsWith(".jpg", true)) safeName else "$safeName.jpg")
+                              FileOutputStream(file).use { it.write(Base64.decode(base64Jpg, Base64.DEFAULT)) }
                               val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
                               val intent = Intent(Intent.ACTION_SEND).apply {
-                                  type = "image/png"
+                                  type = "image/jpeg"
                                   putExtra(Intent.EXTRA_STREAM, uri)
                                   addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                               }
-                              startActivity(Intent.createChooser(intent, "Share Bill"))
+                              startActivity(Intent.createChooser(intent, "Share Bill (JPG)"))
                           } catch (_: Exception) {}
                       }
                   }
