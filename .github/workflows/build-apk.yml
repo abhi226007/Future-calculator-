@@ -64,10 +64,8 @@ jobs:
                 border-bottom: 1px solid var(--border); padding: 12px 14px;
                 display: flex; justify-content: space-between; align-items: center; gap: 8px;
               }
-              .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
               .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
               .brand span { color: var(--accent); }
-              .sub-brand { font-size: 11px; color: #cbd5e1; letter-spacing: 0.2px; }
               .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px 14px 0; max-width: 920px; margin: 0 auto; }
               .tab-btn { padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; }
               .tab-btn.active { background: var(--accent); color: #06121e; border-color: var(--accent); }
@@ -112,6 +110,9 @@ jobs:
               .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.92); padding: 16px; overflow: auto; }
               .preview-overlay.open { display: block; }
               .preview-card { background: #fff; color: #000; border-radius: 12px; padding: 16px; max-width: 720px; margin: 0 auto; }
+              .wifi-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-top: 12px; color: #0f172a; }
+              .wifi-box label { color: #334155; }
+              .wifi-box input { background: #fff; color: #0f172a; border-color: #cbd5e1; }
               @media print {
                 header, .tabs, main, .no-print, .preview-overlay { display: none !important; }
                 body { background: #fff; color: #000; }
@@ -124,10 +125,7 @@ jobs:
           </head>
           <body>
             <header>
-              <div class="brand-wrap">
-                <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
-                <div class="sub-brand">Super Abhishek Intelligence</div>
-              </div>
+              <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
             </header>
             <div class="tabs">
@@ -177,7 +175,7 @@ jobs:
                   <div class="row" style="margin-top:12px;">
                     <div><label>Discount (₹)</label><input id="inv-discount" type="number" min="0" step="any" value="0" oninput="renderTotals()" /></div>
                     <div><label>GST (%)</label><select id="inv-gst" onchange="renderTotals()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
-                    <div><label>Print Format</label><select id="print-format"><option value="a4">A4 Tally Bill</option><option value="thermal">80mm Thermal Slip</option></select></div>
+                    <div><label>Print Format</label><select id="print-format" onchange="applyPreviewFormat()"><option value="a4">A4 Tally Bill</option><option value="thermal">80mm Thermal Slip</option></select></div>
                   </div>
                   <div class="totals">
                     <div>Subtotal: ₹<span id="sum-sub">0.00</span></div>
@@ -250,21 +248,42 @@ jobs:
             </main>
             <div id="preview-overlay" class="preview-overlay">
               <div class="preview-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                  <strong>Print Preview</strong>
+                  <select id="preview-format" style="width:auto; background:#f1f5f9; color:#0f172a; border-color:#cbd5e1;" onchange="syncPreviewFormat()">
+                    <option value="a4">A4 Tally Bill</option>
+                    <option value="thermal">80mm Thermal Slip</option>
+                  </select>
+                </div>
                 <div id="preview-content"></div>
+                <div class="wifi-box">
+                  <strong>Wi-Fi / Hotspot Direct Printer (RAW 9100)</strong>
+                  <div class="row" style="margin-top:8px;">
+                    <div><label>Printer IP</label><input id="wifi-ip" value="192.168.1.100" /></div>
+                    <div><label>Port</label><input id="wifi-port" type="number" value="9100" /></div>
+                  </div>
+                  <div class="actions-bar" style="margin-top:8px;">
+                    <button class="btn-warn" onclick="triggerWifiPrint()">Wi-Fi Print</button>
+                  </div>
+                </div>
                 <div class="actions-bar" style="margin-top:14px;">
                   <button class="btn-primary" onclick="triggerNativePrint()">Print / Save PDF</button>
-                  <button onclick="closePreview()">Close</button>
+                  <button class="btn-success" onclick="sharePreviewBill()">Share Bill</button>
+                  <button style="background:#e2e8f0; color:#0f172a;" onclick="copyPreviewText()">Copy Text</button>
+                  <button style="background:#0f172a; color:#fff;" onclick="closePreview()">Close</button>
                 </div>
               </div>
             </div>
             <div id="print-sheet" class="print-sheet"></div>
             <div id="toast" class="toast"></div>
             <script>
-              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1';
-              let calcExpr = '', currentItems = [], editingBillId = null;
-              function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2200); }
+              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1';
+              let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
+              function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2600); }
               function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
               function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop setup saved'); }
+              function loadWifi() { try { return { ip: '192.168.1.100', port: 9100, ...JSON.parse(localStorage.getItem(STORAGE_WIFI) || '{}') }; } catch { return { ip: '192.168.1.100', port: 9100 }; } }
+              function saveWifi(ip, port) { localStorage.setItem(STORAGE_WIFI, JSON.stringify({ ip, port })); }
               function loadBills() { try { return JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]'); } catch { return []; } }
               function saveBillsList(list) { localStorage.setItem(STORAGE_BILLS, JSON.stringify(list)); }
               function switchTab(name) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name)); if (name === 'history') renderHistory(); if (name === 'billing') refreshCustomerDatalist(); if (name === 'emi') calcEmi(); }
@@ -315,19 +334,79 @@ jobs:
               }
               function buildInvoiceHtml(bill) {
                 const shop = loadShop();
-                return `<h2 style="margin:0 0 2px;">${esc(shop.name)}</h2><div style="font-size:11px;color:#444;margin-bottom:4px;">Super Abhishek Intelligence</div><div>${esc(shop.address||'')}</div><div>${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}</div><hr/><div><strong>Invoice:</strong> ${esc(bill.invNo)} | <strong>Date:</strong> ${esc(bill.date)} | <strong>Status:</strong> ${esc(bill.status||'Paid')}</div><div><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''}</div><table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div><p style="text-align:center;margin-top:12px;">${esc(shop.note||'')}</p>`;
+                return `<h2 style="margin:0 0 4px;">${esc(shop.name)}</h2><div>${esc(shop.address||'')}</div><div>${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}</div><hr/><div><strong>Invoice:</strong> ${esc(bill.invNo)} | <strong>Date:</strong> ${esc(bill.date)} | <strong>Status:</strong> ${esc(bill.status||'Paid')}</div><div><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''}</div><table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div><p style="text-align:center;margin-top:12px;">${esc(shop.note||'')}</p>`;
+              }
+              function buildBillText(bill) {
+                const shop = loadShop();
+                const lines = [
+                  shop.name,
+                  shop.address || '',
+                  [shop.phone ? 'Ph: ' + shop.phone : '', shop.gstin ? 'GSTIN: ' + shop.gstin : ''].filter(Boolean).join(' | '),
+                  `Invoice: ${bill.invNo} | Date: ${bill.date} | Status: ${bill.status || 'Paid'}`,
+                  `Customer: ${bill.customerName}${bill.customerPhone ? ' (' + bill.customerPhone + ')' : ''}`,
+                  '--------------------------------',
+                  ...bill.items.map(it => `${it.name} x${it.qty} @ ${Number(it.rate).toFixed(2)} = ${(it.qty * it.rate).toFixed(2)}`),
+                  '--------------------------------',
+                  `Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`,
+                  `Discount: -Rs.${Number(bill.discount).toFixed(2)}`,
+                  `GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`,
+                  `Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`,
+                  shop.note || ''
+                ];
+                return lines.filter(Boolean).join('\n');
+              }
+              function applyPreviewFormat() {
+                const fmt = document.getElementById('print-format').value || 'a4';
+                document.getElementById('preview-format').value = fmt;
+                const sheet = document.getElementById('print-sheet');
+                sheet.className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4');
+              }
+              function syncPreviewFormat() {
+                const fmt = document.getElementById('preview-format').value || 'a4';
+                document.getElementById('print-format').value = fmt;
+                if (activePreviewBill) activePreviewBill.format = fmt;
+                applyPreviewFormat();
               }
               function openBillPreview(bill) {
-                const html = buildInvoiceHtml(bill);
-                const sheet = document.getElementById('print-sheet');
-                sheet.className = 'print-sheet ' + (bill.format === 'thermal' ? 'thermal' : 'a4');
-                sheet.innerHTML = html;
+                activePreviewBill = { ...bill };
+                const html = buildInvoiceHtml(activePreviewBill);
+                document.getElementById('print-format').value = activePreviewBill.format || 'a4';
+                applyPreviewFormat();
+                document.getElementById('print-sheet').innerHTML = html;
                 document.getElementById('preview-content').innerHTML = html;
                 document.getElementById('preview-overlay').classList.add('open');
               }
               function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (!b) return; openBillPreview(b); }
               function printCurrentBill() { if (!currentItems.length) return showToast('Pehle item add karo'); const bill = collectBillData(); openBillPreview(bill); triggerNativePrint(); }
               function triggerNativePrint() { try { if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage(); else window.print(); } catch {} }
+              function triggerWifiPrint() {
+                if (!activePreviewBill) return;
+                const ip = (document.getElementById('wifi-ip').value || '').trim();
+                const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100;
+                if (!ip) return showToast('Printer IP daalo');
+                saveWifi(ip, port);
+                const payload = buildBillText(activePreviewBill) + '\n\n\n';
+                try {
+                  if (window.AndroidWifiPrint && window.AndroidWifiPrint.printRaw) {
+                    const res = window.AndroidWifiPrint.printRaw(ip, port, payload);
+                    showToast(res || 'Sent to Wi-Fi printer');
+                  } else {
+                    showToast('Wi-Fi bridge sirf APK mein chalega');
+                  }
+                } catch (e) {
+                  showToast('Wi-Fi print failed');
+                }
+              }
+              function copyPreviewText() { if (!activePreviewBill) return; copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
+              function sharePreviewBill() {
+                if (!activePreviewBill) return;
+                const txt = buildBillText(activePreviewBill);
+                if (navigator.share) {
+                  navigator.share({ title: activePreviewBill.invNo, text: txt }).catch(() => copyTextSafe(txt, 'Bill text'));
+                } else {
+                  copyTextSafe(txt, 'Bill text');
+                }
+              }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
               function copyTextSafe(txt, label) {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -353,7 +432,7 @@ jobs:
                 const bills = loadBills();
                 const rev = bills.reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
                 const due = bills.filter(b => (b.status||'Paid') === 'Pending').reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
-                const txt = `SAI Billing Summary (Super Abhishek Intelligence)\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nPending Due: ₹${due.toFixed(2)}`;
+                const txt = `SAI Billing Summary\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nPending Due: ₹${due.toFixed(2)}`;
                 copyTextSafe(txt, 'Summary');
               }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
@@ -361,7 +440,7 @@ jobs:
               function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
               function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
               function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
+              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
             </script>
           </body>
           </html>
@@ -416,8 +495,12 @@ jobs:
           cat << 'EOF' > android_build/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
             <application
                 android:allowBackup="true"
+                android:usesCleartextTraffic="true"
                 android:icon="@mipmap/ic_launcher"
                 android:roundIcon="@mipmap/ic_launcher_round"
                 android:label="Future Calculator"
@@ -458,6 +541,9 @@ jobs:
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import androidx.appcompat.app.AppCompatActivity
+          import java.io.OutputStreamWriter
+          import java.net.InetSocketAddress
+          import java.net.Socket
 
           class MainActivity : AppCompatActivity() {
               private lateinit var webView: WebView
@@ -473,6 +559,26 @@ jobs:
                   }
               }
 
+              inner class WifiPrintBridge {
+                  @JavascriptInterface
+                  fun printRaw(ip: String, port: Int, text: String): String {
+                      return try {
+                          Socket().use { socket ->
+                              socket.connect(InetSocketAddress(ip, port), 4000)
+                              socket.soTimeout = 4000
+                              val out = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
+                              out.write("\u001B\u0040")
+                              out.write(text)
+                              out.write("\u001D\u0056\u0042\u0000")
+                              out.flush()
+                          }
+                          "Wi-Fi print sent to $ip:$port"
+                      } catch (e: Exception) {
+                          "Wi-Fi error: ${e.message ?: "connect failed"}"
+                      }
+                  }
+              }
+
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
@@ -483,6 +589,7 @@ jobs:
                   settings.domStorageEnabled = true
                   settings.allowFileAccess = true
                   webView.addJavascriptInterface(PrintBridge(), "AndroidPrint")
+                  webView.addJavascriptInterface(WifiPrintBridge(), "AndroidWifiPrint")
                   webView.webChromeClient = WebChromeClient()
                   webView.webViewClient = WebViewClient()
                   webView.loadUrl("file:///android_asset/index.html")
@@ -511,7 +618,7 @@ jobs:
           import os
           src = Image.open("icon.png").convert("RGB")
           w, h = src.size
-          mx, my = int(w * 0.14), int(h * 0.14)
+          mx, my = int(w * 0.28), int(h * 0.28)
           cropped = src.crop((mx, my, w - mx, h - my))
           side = min(cropped.size)
           left = (cropped.width - side) // 2
@@ -531,7 +638,7 @@ jobs:
                 out_dir="android_build/app/src/main/res/mipmap-${folder}"
                 mkdir -p "$out_dir"
                 if command -v convert >/dev/null 2>&1; then
-                  convert "icon.png" -shave 14%x14% -resize "${sz}x${sz}^" -gravity center -extent "${sz}x${sz}" "$out_dir/ic_launcher.png"
+                  convert "icon.png" -shave 28%x28% -resize "${sz}x${sz}^" -gravity center -extent "${sz}x${sz}" "$out_dir/ic_launcher.png"
                   cp "$out_dir/ic_launcher.png" "$out_dir/ic_launcher_round.png"
                 else
                   cp "icon.png" "$out_dir/ic_launcher.png"
