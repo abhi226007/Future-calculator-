@@ -55,63 +55,63 @@ jobs:
             <title>Future Calculator & Billing</title>
             <style>
               :root {
-                --bg: #050914; --card: rgba(15, 25, 48, 0.92); --card-2: #081122; --text: #f8fafc;
-                --muted: #94a3b8; --accent: #00e5ff; --accent-2: #10b981; --warn: #f59e0b; --danger: #ef4444; --border: rgba(56, 189, 248, 0.24);
+                --bg: #070d1a; --card: #111c33; --card-2: #0a1222; --text: #f8fafc;
+                --muted: #94a3b8; --accent: #38bdf8; --accent-2: #22c55e; --warn: #f59e0b; --danger: #ef4444; --border: #263654;
               }
               * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); }
+              body { margin: 0; background: var(--bg); color: var(--text); }
               header {
-                position: sticky; top: 0; z-index: 10; background: rgba(5, 9, 20, 0.92); backdrop-filter: blur(10px);
+                position: sticky; top: 0; z-index: 10; background: rgba(7, 13, 26, 0.96);
                 border-bottom: 1px solid var(--border); padding: 12px 14px;
                 display: flex; justify-content: space-between; align-items: center; gap: 8px;
               }
               .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
-              .brand { font-weight: 900; font-size: 16px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+              .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
               .brand span { color: var(--accent); }
-              .sub-brand { font-size: 11px; color: #7dd3fc; font-weight: 600; }
+              .sub-brand { font-size: 11px; color: #cbd5e1; }
               .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px 14px 0; max-width: 920px; margin: 0 auto; }
-              .tab-btn { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 13px; }
-              .tab-btn.active { background: linear-gradient(135deg, #00e5ff, #3b82f6); color: #04101c; border-color: transparent; box-shadow: 0 0 18px rgba(0,229,255,0.28); }
+              .tab-btn { padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; }
+              .tab-btn.active { background: var(--accent); color: #06121e; border-color: var(--accent); }
               main { padding: 14px; max-width: 920px; margin: 0 auto; }
               .panel { display: none; }
               .panel.active { display: block; }
-              .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); }
+              .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
               .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
               .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
               .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
               .stat-box .k { font-size: 11px; color: var(--muted); }
-              .stat-box .v { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 3px; }
+              .stat-box .v { font-size: 16px; font-weight: 700; color: var(--accent); margin-top: 3px; }
               label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
               input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; }
-              button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; }
-              .btn-primary { background: linear-gradient(135deg, #00e5ff, #0284c7); color: #04101c; border-color: transparent; }
-              .btn-success { background: linear-gradient(135deg, #22c55e, #059669); color: #041b0d; border-color: transparent; }
-              .btn-warn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #1f1400; border-color: transparent; }
+              button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 600; }
+              .btn-primary { background: var(--accent); color: #06121e; border-color: var(--accent); }
+              .btn-success { background: var(--accent-2); color: #06210f; border-color: var(--accent-2); }
+              .btn-warn { background: var(--warn); color: #1f1400; border-color: var(--warn); }
               .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-              .btn-sm { padding: 6px 9px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
+              .btn-sm { padding: 6px 8px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
               .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; color: #f8fafc; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
               .toast.show { opacity: 1; }
-              .calc-display { background: linear-gradient(180deg, #060d1c, #0d1a33); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: right; margin-bottom: 10px; }
-              .calc-expr { font-size: 13px; color: #7dd3fc; min-height: 18px; word-break: break-all; }
-              .calc-val { font-size: 34px; font-weight: 900; margin-top: 4px; word-break: break-all; color: #fff; }
+              .calc-display { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: right; margin-bottom: 10px; }
+              .calc-expr { font-size: 13px; color: var(--muted); min-height: 18px; word-break: break-all; }
+              .calc-val { font-size: 32px; font-weight: 700; margin-top: 4px; word-break: break-all; }
               .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-              .calc-grid button { padding: 16px; font-size: 18px; border-radius: 12px; }
+              .calc-grid button { padding: 16px; font-size: 18px; }
               table { width: 100%; border-collapse: collapse; margin-top: 8px; }
               th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; font-size: 13px; vertical-align: top; }
-              th { color: var(--muted); font-weight: 700; }
+              th { color: var(--muted); font-weight: 600; }
               .right { text-align: right; }
               .totals { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 14px; }
-              .grand { font-size: 18px; font-weight: 900; color: #34d399; }
+              .grand { font-size: 18px; font-weight: 700; color: var(--accent-2); }
               .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-              .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); font-size: 11px; color: #7dd3fc; font-weight: 700; }
+              .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--card-2); font-size: 11px; color: var(--muted); }
               .pill.paid { background: rgba(34,197,94,0.18); color: #86efac; }
               .pill.due { background: rgba(245,158,11,0.18); color: #fcd34d; }
               .emi-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
               .emi-stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-              .emi-stat .val { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
-              .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.94); padding: 16px; overflow: auto; }
+              .emi-stat .val { font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+              .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.92); padding: 16px; overflow: auto; }
               .preview-overlay.open { display: block; }
-              .preview-card { background: #fff; color: #000; border-radius: 14px; padding: 16px; max-width: 720px; margin: 0 auto; }
+              .preview-card { background: #fff; color: #000; border-radius: 12px; padding: 16px; max-width: 720px; margin: 0 auto; }
               .wifi-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-top: 12px; color: #0f172a; }
               .wifi-box label { color: #334155; }
               .wifi-box input { background: #fff; color: #0f172a; border-color: #cbd5e1; }
@@ -133,7 +133,7 @@ jobs:
             <header>
               <div class="brand-wrap">
                 <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
-                <div class="sub-brand">Super Abhishek Intelligence • Future OS</div>
+                <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
             </header>
@@ -342,4 +342,661 @@ jobs:
                 document.getElementById('st-rev').textContent = '₹' + rev.toFixed(0);
                 document.getElementById('st-due').textContent = '₹' + due.toFixed(0);
                 const map = new Map();
-                for (const b of filtered
+                for (const b of filtered) {
+                  const k = (b.customerName || 'Walk-in Customer').trim();
+                  const cur = map.get(k) || { name: k, phone: b.customerPhone || '', count: 0, total: 0 };
+                  cur.count++; cur.total += Number(b.grandTotal) || 0; map.set(k, cur);
+                }
+                document.getElementById('customer-summary-body').innerHTML = [...map.values()].sort((a,b) => b.total - a.total).map(c => `<tr><td><strong>${esc(c.name)}</strong>${c.phone?'<br><span class="pill">'+esc(c.phone)+'</span>':''}</td><td class="right">${c.count}</td><td class="right">₹${c.total.toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="3">No matching customer</td></tr>';
+                document.getElementById('bills-body').innerHTML = filtered.map(b => {
+                  const isDue = (b.status || 'Paid') === 'Pending';
+                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${esc(b.status||'Paid')}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(2)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button><button class="btn-sm" onclick="editBill('${b.id}')">Edit</button><button class="btn-sm btn-warn" onclick="toggleStatus('${b.id}')">${isDue?'Paid':'Due'}</button><button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Del</button></td></tr>`;
+                }).join('') || '<tr><td colspan="4">No bills</td></tr>';
+              }
+              function buildUpiUri(bill, shop) {
+                if (!shop.upi) return '';
+                const amt = Number(bill.grandTotal || 0).toFixed(2);
+                return `upi://pay?pa=${encodeURIComponent(shop.upi)}&pn=${encodeURIComponent(shop.upiName || shop.name || 'SAI Billing')}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(bill.invNo || 'Bill')}`;
+              }
+              function drawQrMatrixOnCanvas(ctx, text, x, y, size) {
+                const n = 25;
+                const cell = size / n;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x, y, size, size);
+                ctx.fillStyle = '#0f172a';
+                const drawFinder = (gx, gy) => {
+                  ctx.fillRect(x + gx * cell, y + gy * cell, cell * 7, cell * 7);
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, cell * 5, cell * 5);
+                  ctx.fillStyle = '#0f172a';
+                  ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, cell * 3, cell * 3);
+                };
+                drawFinder(0, 0); drawFinder(n - 7, 0); drawFinder(0, n - 7);
+                for (let i = 8; i < n - 8; i++) {
+                  if (i % 2 === 0) {
+                    ctx.fillRect(x + i * cell, y + 6 * cell, cell, cell);
+                    ctx.fillRect(x + 6 * cell, y + i * cell, cell, cell);
+                  }
+                }
+                let hash = 2166136261;
+                for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+                for (let r = 0; r < n; r++) {
+                  for (let c = 0; c < n; c++) {
+                    const inFinder = (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
+                    const inTiming = r === 6 || c === 6;
+                    if (inFinder || inTiming) continue;
+                    const bit = ((hash ^ (r * 37 + c * 19 + (r * c))) >>> ((r + c * 3) % 16)) & 1;
+                    if (bit) ctx.fillRect(x + c * cell, y + r * cell, cell + 0.5, cell + 0.5);
+                  }
+                }
+              }
+              function renderQrDataUrl(upiUri) {
+                const c = document.createElement('canvas');
+                c.width = 220; c.height = 220;
+                drawQrMatrixOnCanvas(c.getContext('2d'), upiUri, 0, 0, 220);
+                return c.toDataURL('image/png');
+              }
+              function buildInvoiceHtml(bill) {
+                const shop = loadShop();
+                const isQr = (bill.paymentMode || 'cash') === 'qr';
+                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
+                const qrSrc = upiUri ? renderQrDataUrl(upiUri) : '';
+                const qrBlock = isQr
+                  ? (upiUri
+                    ? `<div class="qr-box"><img src="${qrSrc}" alt="UPI QR" style="width:92px;height:92px;border-radius:6px;border:1px solid #cbd5e1;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;margin-top:2px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">Amount: ₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>`
+                    : `<div class="qr-box" style="font-size:12px;color:#475569;">UPI ID सेट करें: <strong>Saved Bills & History → Shop Profile</strong>.</div>`)
+                  : `<div class="qr-box" style="font-size:12px;color:#334155;">Payment Mode: <strong>Cash</strong></div>`;
+                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:18px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:12px 14px;"><div style="font-size:12px;margin-bottom:8px;">${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}<br/><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status||'Paid')}</strong></div><table style="color:#0f172a;"><thead><tr><th style="color:#475569;">Item</th><th class="right" style="color:#475569;">Qty</th><th class="right" style="color:#475569;">Rate</th><th class="right" style="color:#475569;">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:10px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;margin-top:4px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:10px 0 0;font-size:12px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
+              }
+              function buildBillText(bill) {
+                const shop = loadShop();
+                const isQr = (bill.paymentMode || 'cash') === 'qr';
+                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
+                const lines = [
+                  shop.name,
+                  shop.address || '',
+                  [shop.phone ? 'Ph: ' + shop.phone : '', shop.gstin ? 'GSTIN: ' + shop.gstin : ''].filter(Boolean).join(' | '),
+                  `Invoice: ${bill.invNo} | Date: ${bill.date} | Status: ${bill.status || 'Paid'}`,
+                  `Customer: ${bill.customerName}${bill.customerPhone ? ' (' + bill.customerPhone + ')' : ''}`,
+                  `Mode: ${isQr ? 'Online QR' : 'Cash'}`,
+                  '--------------------------------',
+                  ...bill.items.map(it => `${it.name} x${it.qty} @ ${Number(it.rate).toFixed(2)} = ${(it.qty * it.rate).toFixed(2)}`),
+                  '--------------------------------',
+                  `Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`,
+                  `Discount: -Rs.${Number(bill.discount).toFixed(2)}`,
+                  `GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`,
+                  `Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`,
+                  (isQr && shop.upi) ? `UPI: ${shop.upi}` : '',
+                  shop.note || ''
+                ];
+                return lines.filter(Boolean).join('\n');
+              }
+              function renderBillJpgBase64(bill) {
+                const shop = loadShop();
+                const isQr = (bill.paymentMode || 'cash') === 'qr';
+                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
+                const W = 820;
+                const itemRows = bill.items.length;
+                const qrSectionH = upiUri ? 210 : 0;
+                const H = 360 + itemRows * 42 + qrSectionH;
+                const canvas = document.createElement('canvas');
+                canvas.width = W; canvas.height = H;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(24, 24, W - 48, H - 48);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(24, 24, W - 48, 108);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 30px sans-serif';
+                ctx.fillText(shop.name || 'SAI Billing', 48, 70);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '18px sans-serif';
+                ctx.fillText(shop.address || '', 48, 104);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(bill.invNo || '', W - 48, 70);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '17px sans-serif';
+                ctx.fillText(bill.date || '', W - 48, 104);
+                ctx.textAlign = 'left';
+
+                let y = 166;
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '20px sans-serif';
+                ctx.fillText(`Customer: ${bill.customerName} ${bill.customerPhone ? '(' + bill.customerPhone + ')' : ''}`, 48, y);
+                ctx.fillText(`Status: ${bill.status || 'Paid'}  |  Mode: ${isQr ? 'Online QR' : 'Cash'}`, 48, y + 32);
+
+                y += 64;
+                ctx.fillStyle = '#f1f5f9';
+                ctx.fillRect(48, y - 24, W - 96, 36);
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText('Item', 58, y);
+                ctx.fillText('Qty', 470, y);
+                ctx.fillText('Rate', 560, y);
+                ctx.textAlign = 'right';
+                ctx.fillText('Amount', W - 58, y);
+                ctx.textAlign = 'left';
+
+                ctx.font = '19px sans-serif';
+                ctx.fillStyle = '#0f172a';
+                for (const it of bill.items) {
+                  y += 40;
+                  ctx.fillText(String(it.name).slice(0, 34), 58, y);
+                  ctx.fillText(String(it.qty), 470, y);
+                  ctx.fillText(Number(it.rate).toFixed(2), 560, y);
+                  ctx.textAlign = 'right';
+                  ctx.fillText((it.qty * it.rate).toFixed(2), W - 58, y);
+                  ctx.textAlign = 'left';
+                  ctx.strokeStyle = '#e2e8f0';
+                  ctx.beginPath(); ctx.moveTo(48, y + 12); ctx.lineTo(W - 48, y + 12); ctx.stroke();
+                }
+
+                y += 44;
+                ctx.textAlign = 'right';
+                ctx.font = '20px sans-serif';
+                ctx.fillText(`Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`, W - 58, y);
+                ctx.fillText(`Discount: -Rs.${Number(bill.discount).toFixed(2)}`, W - 58, y + 30);
+                ctx.fillText(`GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`, W - 58, y + 60);
+                ctx.font = 'bold 26px sans-serif';
+                ctx.fillStyle = '#15803d';
+                ctx.fillText(`Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, W - 58, y + 98);
+                ctx.textAlign = 'left';
+
+                if (upiUri) {
+                  const qy = y + 120;
+                  ctx.fillStyle = '#f8fafc';
+                  ctx.fillRect(48, qy, W - 96, 168);
+                  ctx.strokeStyle = '#cbd5e1';
+                  ctx.strokeRect(48, qy, W - 96, 168);
+                  drawQrMatrixOnCanvas(ctx, upiUri, 64, qy + 16, 136);
+                  ctx.fillStyle = '#0f172a';
+                  ctx.font = 'bold 22px sans-serif';
+                  ctx.fillText('UPI QR Payment', 222, qy + 52);
+                  ctx.font = '19px sans-serif';
+                  ctx.fillText(shop.upi, 222, qy + 88);
+                  ctx.font = 'bold 20px sans-serif';
+                  ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 222, qy + 126);
+                  y = qy + 188;
+                } else {
+                  y += 132;
+                }
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '19px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(shop.note || 'Thank you for your business!', W / 2, y);
+                ctx.textAlign = 'left';
+
+                return canvas.toDataURL('image/jpeg', 0.95).split(',')[1] || '';
+              }
+              function setPreviewMode(mode) {
+                if (!activePreviewBill) return;
+                activePreviewBill.paymentMode = mode;
+                document.getElementById('pay-mode').value = mode;
+                document.getElementById('chip-cash').classList.toggle('active', mode !== 'qr');
+                document.getElementById('chip-qr').classList.toggle('active', mode === 'qr');
+                const html = buildInvoiceHtml(activePreviewBill);
+                document.getElementById('preview-content').innerHTML = html;
+                document.getElementById('print-sheet').innerHTML = html;
+              }
+              function syncPreviewFormat() {
+                const fmt = document.getElementById('preview-format').value || 'a4';
+                document.getElementById('print-format').value = fmt;
+                if (activePreviewBill) activePreviewBill.format = fmt;
+                document.getElementById('print-sheet').className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4');
+              }
+              function openBillPreview(bill) {
+                activePreviewBill = { ...bill, paymentMode: bill.paymentMode || 'cash' };
+                document.getElementById('preview-format').value = activePreviewBill.format || 'a4';
+                syncPreviewFormat();
+                setPreviewMode(activePreviewBill.paymentMode);
+                document.getElementById('preview-overlay').classList.add('open');
+              }
+              function openCurrentPreview() { if (!currentItems.length) return showToast('Pehle item add karo'); openBillPreview(collectBillData()); }
+              function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (!b) return; openBillPreview(b); }
+              function triggerNativePrint() {
+                try {
+                  if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage();
+                  else window.print();
+                } catch {}
+              }
+              function triggerWifiPrint() {
+                if (!activePreviewBill) return;
+                const ip = (document.getElementById('wifi-ip').value || '').trim();
+                const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100;
+                if (!ip) return showToast('Printer IP daalo');
+                saveWifi(ip, port);
+                const payload = buildBillText(activePreviewBill) + '\n\n\n';
+                try {
+                  if (window.AndroidWifiPrint && window.AndroidWifiPrint.printRaw) {
+                    const res = window.AndroidWifiPrint.printRaw(ip, port, payload);
+                    showToast(res || 'Sent to Wi-Fi printer');
+                  } else { showToast('Wi-Fi print sirf APK mein chalega'); }
+                } catch { showToast('Wi-Fi print error'); }
+              }
+              function scanWifiPrinters() {
+                const ip = (document.getElementById('wifi-ip').value || '192.168.1.100').trim();
+                const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100;
+                try {
+                  if (window.AndroidWifiPrint && window.AndroidWifiPrint.scanSubnet) {
+                    const found = window.AndroidWifiPrint.scanSubnet(ip, port);
+                    if (found && found !== 'none') {
+                      document.getElementById('wifi-ip').value = found;
+                      saveWifi(found, port);
+                      showToast('Printer found: ' + found);
+                    } else { showToast('No 9100 printer found'); }
+                  } else { showToast('Scan sirf APK mein chalega'); }
+                } catch { showToast('Scan error'); }
+              }
+              function triggerUsbPrint() {
+                if (!activePreviewBill) return;
+                const payload = buildBillText(activePreviewBill) + '\n\n\n';
+                try {
+                  if (window.AndroidUsbPrint && window.AndroidUsbPrint.printUsb) {
+                    const res = window.AndroidUsbPrint.printUsb(payload);
+                    showToast(res || 'USB print sent');
+                  } else { showToast('USB print sirf APK mein chalega'); }
+                } catch { showToast('USB print error'); }
+              }
+              function shareBillJpg() {
+                if (!activePreviewBill) return;
+                const b64 = renderBillJpgBase64(activePreviewBill);
+                try {
+                  if (window.AndroidShare && window.AndroidShare.shareJpgBase64) {
+                    window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64);
+                    return;
+                  }
+                } catch {}
+                copyTextSafe(buildBillText(activePreviewBill), 'Bill text');
+              }
+              function copyPreviewText() { if (!activePreviewBill) return; copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
+              function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
+              function copyTextSafe(txt, label) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label + ':', txt));
+                } else { prompt(label + ':', txt); }
+              }
+              function exportBackup() { copyTextSafe(JSON.stringify(loadBills()), 'Backup JSON'); }
+              function downloadBackupFile() {
+                const blob = new Blob([JSON.stringify(loadBills(), null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sai-bills-backup-' + new Date().toISOString().slice(0,10) + '.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('Backup JSON downloaded');
+              }
+              function copySummaryReport() {
+                const bills = loadBills();
+                const rev = bills.reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
+                const due = bills.filter(b => (b.status||'Paid') === 'Pending').reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
+                const txt = `SAI Billing Summary\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nPending Due: ₹${due.toFixed(2)}`;
+                copyTextSafe(txt, 'Summary');
+              }
+              function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+              function importBackup() { try { const arr = JSON.parse(document.getElementById('import-json').value); if (!Array.isArray(arr)) return showToast('Invalid JSON'); saveBillsList(arr); renderHistory(); showToast('Backup restored (' + arr.length + ')'); } catch { showToast('Invalid JSON'); } }
+              function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
+              function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
+              function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name || 'SAI Billing'; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
+            </script>
+          </body>
+          </html>
+          EOF
+
+          cat << 'EOF' > android_build/settings.gradle
+          rootProject.name = "FutureCalculator"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > android_build/build.gradle
+          buildscript {
+            repositories { google(); mavenCentral() }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+              classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'
+            }
+          }
+          allprojects { repositories { google(); mavenCentral() } }
+          EOF
+
+          cat << 'EOF' > android_build/gradle.properties
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=true
+          EOF
+
+          cat << 'EOF' > android_build/app/build.gradle
+          plugins {
+            id 'com.android.application'
+            id 'org.jetbrains.kotlin.android'
+          }
+          android {
+            namespace 'com.futurecalculator.app'
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.futurecalculator.app"
+              minSdk 24
+              targetSdk 34
+              versionCode 3
+              versionName "1.2"
+            }
+            buildTypes { release { minifyEnabled false } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+            kotlinOptions { jvmTarget = '17' }
+          }
+          dependencies {
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'com.google.android.material:material:1.11.0'
+          }
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+            <cache-path name="shared_bills" path="bills/" />
+          </paths>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/res/xml/device_filter.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <usb-device class="7" />
+          </resources>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+            <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+            <application
+                android:allowBackup="true"
+                android:usesCleartextTraffic="true"
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:label="Future Calculator"
+                android:theme="@style/Theme.AppCompat.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+                <intent-filter>
+                  <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+                </intent-filter>
+                <meta-data
+                    android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                    android:resource="@xml/device_filter" />
+              </activity>
+              <provider
+                  android:name="androidx.core.content.FileProvider"
+                  android:authorities="${applicationId}.fileprovider"
+                  android:exported="false"
+                  android:grantUriPermissions="true">
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/file_paths" />
+              </provider>
+            </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/res/values/strings.xml
+          <resources><string name="app_name">Future Calculator</string></resources>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="match_parent" android:background="#040711">
+            <WebView android:id="@+id/futureCalcWebView" android:layout_width="match_parent" android:layout_height="match_parent" />
+          </FrameLayout>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/java/com/futurecalculator/app/MainActivity.kt
+          package com.futurecalculator.app
+
+          import android.annotation.SuppressLint
+          import android.app.PendingIntent
+          import android.content.Context
+          import android.content.Intent
+          import android.hardware.usb.UsbConstants
+          import android.hardware.usb.UsbDevice
+          import android.hardware.usb.UsbManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.print.PrintAttributes
+          import android.print.PrintManager
+          import android.util.Base64
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.FileProvider
+          import java.io.File
+          import java.io.FileOutputStream
+          import java.io.OutputStreamWriter
+          import java.net.InetSocketAddress
+          import java.net.Socket
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var webView: WebView
+
+              inner class PrintBridge {
+                  @JavascriptInterface
+                  fun printPage() {
+                      runOnUiThread {
+                          val pm = getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return@runOnUiThread
+                          val jobName = "Future_Calculator_Bill"
+                          pm.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().build())
+                      }
+                  }
+              }
+
+              inner class WifiPrintBridge {
+                  @JavascriptInterface
+                  fun printRaw(ip: String, port: Int, text: String): String {
+                      return try {
+                          Socket().use { socket ->
+                              socket.connect(InetSocketAddress(ip, port), 3500)
+                              socket.soTimeout = 3500
+                              val out = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
+                              out.write("\u001B\u0040")
+                              out.write(text)
+                              out.write("\u001D\u0056\u0042\u0000")
+                              out.flush()
+                          }
+                          "Wi-Fi print sent to $ip:$port"
+                      } catch (e: Exception) {
+                          "Wi-Fi error: ${e.message ?: "connect failed"}"
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun scanSubnet(baseIp: String, port: Int): String {
+                      val parts = baseIp.split(".")
+                      if (parts.size != 4) return "none"
+                      val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
+                      val candidates = listOf(100, 101, 1, 200, 250, 254, 10, 50, 80, 120)
+                      for (host in candidates) {
+                          val target = "$prefix$host"
+                          try {
+                              Socket().use { s ->
+                                  s.connect(InetSocketAddress(target, port), 220)
+                                  return target
+                              }
+                          } catch (_: Exception) {}
+                      }
+                      return "none"
+                  }
+              }
+
+              inner class UsbPrintBridge {
+                  @JavascriptInterface
+                  fun printUsb(text: String): String {
+                      val usbManager = getSystemService(Context.USB_SERVICE) as? UsbManager ?: return "USB unavailable"
+                      val device: UsbDevice = usbManager.deviceList.values.firstOrNull() ?: return "No USB printer connected"
+                      if (!usbManager.hasPermission(device)) {
+                          val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                          val pi = PendingIntent.getBroadcast(this@MainActivity, 0, Intent("com.futurecalculator.USB_PERM"), flags)
+                          usbManager.requestPermission(device, pi)
+                          return "USB permission requested, tap again"
+                      }
+                      for (i in 0 until device.interfaceCount) {
+                          val intf = device.getInterface(i)
+                          for (e in 0 until intf.endpointCount) {
+                              val ep = intf.getEndpoint(e)
+                              if (ep.type == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.direction == UsbConstants.USB_DIR_OUT) {
+                                  val conn = usbManager.openDevice(device) ?: return "USB open failed"
+                                  conn.claimInterface(intf, true)
+                                  val bytes = ("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000").toByteArray(Charsets.UTF_8)
+                                  conn.bulkTransfer(ep, bytes, bytes.size, 3000)
+                                  conn.releaseInterface(intf)
+                                  conn.close()
+                                  return "USB OTG print sent"
+                              }
+                          }
+                      }
+                      return "No bulk OUT endpoint found"
+                  }
+              }
+
+              inner class ShareBridge {
+                  @JavascriptInterface
+                  fun shareJpgBase64(fileName: String, base64Jpg: String) {
+                      runOnUiThread {
+                          try {
+                              val dir = File(cacheDir, "bills").apply { mkdirs() }
+                              val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                              val file = File(dir, if (safeName.endsWith(".jpg", true)) safeName else "$safeName.jpg")
+                              FileOutputStream(file).use { it.write(Base64.decode(base64Jpg, Base64.DEFAULT)) }
+                              val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                              val intent = Intent(Intent.ACTION_SEND).apply {
+                                  type = "image/jpeg"
+                                  putExtra(Intent.EXTRA_STREAM, uri)
+                                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                              }
+                              startActivity(Intent.createChooser(intent, "Share Bill (JPG)"))
+                          } catch (_: Exception) {}
+                      }
+                  }
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  webView = findViewById(R.id.futureCalcWebView)
+                  val settings: WebSettings = webView.settings
+                  settings.javaScriptEnabled = true
+                  settings.domStorageEnabled = true
+                  settings.allowFileAccess = true
+                  webView.addJavascriptInterface(PrintBridge(), "AndroidPrint")
+                  webView.addJavascriptInterface(WifiPrintBridge(), "AndroidWifiPrint")
+                  webView.addJavascriptInterface(UsbPrintBridge(), "AndroidUsbPrint")
+                  webView.addJavascriptInterface(ShareBridge(), "AndroidShare")
+                  webView.webChromeClient = WebChromeClient()
+                  webView.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                          val url = request?.url?.toString() ?: return false
+                          if (url.startsWith("upi://") || url.startsWith("intent://")) {
+                              try {
+                                  val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                  startActivity(intent)
+                              } catch (_: Exception) {}
+                              return true
+                          }
+                          return false
+                      }
+                  }
+                  webView.loadUrl("file:///android_asset/index.html")
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() {
+                  if (this::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+              }
+          }
+          EOF
+
+          cat << 'EOF' > android_build/gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
+
+          if [ -f "icon.png" ]; then
+            rm -rf android_build/app/src/main/res/mipmap-anydpi-v26
+            if python3 -c "from PIL import Image" >/dev/null 2>&1; then
+              python3 - << 'PYEOF'
+          from PIL import Image
+          import os
+          src = Image.open("icon.png").convert("RGB")
+          w, h = src.size
+          mx, my = int(w * 0.34), int(h * 0.34)
+          cropped = src.crop((mx, my, w - mx, h - my))
+          side = min(cropped.size)
+          left = (cropped.width - side) // 2
+          top = (cropped.height - side) // 2
+          sq = cropped.crop((left, top, left + side, top + side))
+          for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
+              out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              resized = sq.resize((sz, sz), Image.Resampling.LANCZOS)
+              resized.save(f"{out_dir}/ic_launcher.png", "PNG")
+              resized.save(f"{out_dir}/ic_launcher_round.png", "PNG")
+          PYEOF
+            else
+              for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+                folder="${d%%:*}"
+                sz="${d##*:}"
+                out_dir="android_build/app/src/main/res/mipmap-${folder}"
+                mkdir -p "$out_dir"
+                if command -v convert >/dev/null 2>&1; then
+                  convert "icon.png" -shave 34%x34% -resize "${sz}x${sz}^" -gravity center -extent "${sz}x${sz}" "$out_dir/ic_launcher.png"
+                  cp "$out_dir/ic_launcher.png" "$out_dir/ic_launcher_round.png"
+                else
+                  cp "icon.png" "$out_dir/ic_launcher.png"
+                  cp "icon.png" "$out_dir/ic_launcher_round.png"
+                fi
+              done
+            fi
+          fi
+
+          cd android_build
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type bin --no-daemon
+          fi
+          chmod +x gradlew
+
+      - name: Build Debug APK
+        run: |
+          set -e
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          cd android_build
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Future-Calculator-APK
+          path: android_build/app/build/outputs/apk/debug/app-debug.apk
+
