@@ -42,6 +42,7 @@ jobs:
           mkdir -p android_build/app/src/main/java/com/futurecalculator/app
           mkdir -p android_build/app/src/main/res/layout
           mkdir -p android_build/app/src/main/res/values
+          mkdir -p android_build/app/src/main/res/xml
           mkdir -p android_build/app/src/main/assets
           mkdir -p android_build/gradle/wrapper
 
@@ -64,8 +65,10 @@ jobs:
                 border-bottom: 1px solid var(--border); padding: 12px 14px;
                 display: flex; justify-content: space-between; align-items: center; gap: 8px;
               }
+              .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
               .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
               .brand span { color: var(--accent); }
+              .sub-brand { font-size: 11px; color: #cbd5e1; }
               .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px 14px 0; max-width: 920px; margin: 0 auto; }
               .tab-btn { padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; }
               .tab-btn.active { background: var(--accent); color: #06121e; border-color: var(--accent); }
@@ -125,7 +128,10 @@ jobs:
           </head>
           <body>
             <header>
-              <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
+              <div class="brand-wrap">
+                <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
+                <div class="sub-brand">Super Abhishek Intelligence</div>
+              </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
             </header>
             <div class="tabs">
@@ -257,18 +263,20 @@ jobs:
                 </div>
                 <div id="preview-content"></div>
                 <div class="wifi-box">
-                  <strong>Wi-Fi / Hotspot Direct Printer (RAW 9100)</strong>
+                  <strong>Wi-Fi / Hotspot & OTG USB Printer</strong>
                   <div class="row" style="margin-top:8px;">
                     <div><label>Printer IP</label><input id="wifi-ip" value="192.168.1.100" /></div>
                     <div><label>Port</label><input id="wifi-port" type="number" value="9100" /></div>
                   </div>
                   <div class="actions-bar" style="margin-top:8px;">
                     <button class="btn-warn" onclick="triggerWifiPrint()">Wi-Fi Print</button>
+                    <button style="background:#0f172a; color:#fff;" onclick="scanWifiPrinters()">Auto Scan IP</button>
+                    <button class="btn-primary" onclick="triggerUsbPrint()">USB OTG Print</button>
                   </div>
                 </div>
                 <div class="actions-bar" style="margin-top:14px;">
                   <button class="btn-primary" onclick="triggerNativePrint()">Print / Save PDF</button>
-                  <button class="btn-success" onclick="sharePreviewBill()">Share Bill</button>
+                  <button class="btn-success" onclick="shareBillImage()">Share Bill (PNG)</button>
                   <button style="background:#e2e8f0; color:#0f172a;" onclick="copyPreviewText()">Copy Text</button>
                   <button style="background:#0f172a; color:#fff;" onclick="closePreview()">Close</button>
                 </div>
@@ -279,7 +287,7 @@ jobs:
             <script>
               const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
-              function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2600); }
+              function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
               function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
               function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop setup saved'); }
               function loadWifi() { try { return { ip: '192.168.1.100', port: 9100, ...JSON.parse(localStorage.getItem(STORAGE_WIFI) || '{}') }; } catch { return { ip: '192.168.1.100', port: 9100 }; } }
@@ -355,6 +363,42 @@ jobs:
                 ];
                 return lines.filter(Boolean).join('\n');
               }
+              function renderBillPngBase64(bill) {
+                const shop = loadShop();
+                const lines = [
+                  shop.name,
+                  shop.address || '',
+                  [shop.phone ? 'Ph: ' + shop.phone : '', shop.gstin ? 'GSTIN: ' + shop.gstin : ''].filter(Boolean).join(' | '),
+                  `Invoice: ${bill.invNo} | Date: ${bill.date} | ${bill.status || 'Paid'}`,
+                  `Customer: ${bill.customerName}${bill.customerPhone ? ' (' + bill.customerPhone + ')' : ''}`,
+                  '----------------------------------------',
+                  ...bill.items.map(it => `${it.name}  x${it.qty}  Rs.${(it.qty * it.rate).toFixed(2)}`),
+                  '----------------------------------------',
+                  `Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`,
+                  `Discount: -Rs.${Number(bill.discount).toFixed(2)}`,
+                  `GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`,
+                  `GRAND TOTAL: Rs.${Number(bill.grandTotal).toFixed(2)}`,
+                  shop.note || ''
+                ].filter(Boolean);
+                const canvas = document.createElement('canvas');
+                canvas.width = 720;
+                canvas.height = Math.max(420, 90 + lines.length * 36);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 28px sans-serif';
+                ctx.fillText(lines[0], 32, 56);
+                ctx.font = '20px sans-serif';
+                let y = 96;
+                for (let i = 1; i < lines.length; i++) {
+                  if (lines[i].startsWith('GRAND TOTAL')) ctx.font = 'bold 24px sans-serif';
+                  else ctx.font = '20px sans-serif';
+                  ctx.fillText(lines[i], 32, y);
+                  y += 34;
+                }
+                return canvas.toDataURL('image/png').split(',')[1] || '';
+              }
               function applyPreviewFormat() {
                 const fmt = document.getElementById('print-format').value || 'a4';
                 document.getElementById('preview-format').value = fmt;
@@ -391,22 +435,52 @@ jobs:
                     const res = window.AndroidWifiPrint.printRaw(ip, port, payload);
                     showToast(res || 'Sent to Wi-Fi printer');
                   } else {
-                    showToast('Wi-Fi bridge sirf APK mein chalega');
+                    triggerNativePrint();
                   }
-                } catch (e) {
-                  showToast('Wi-Fi print failed');
-                }
+                } catch { triggerNativePrint(); }
+              }
+              function scanWifiPrinters() {
+                const ip = (document.getElementById('wifi-ip').value || '192.168.1.100').trim();
+                const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100;
+                try {
+                  if (window.AndroidWifiPrint && window.AndroidWifiPrint.scanSubnet) {
+                    const found = window.AndroidWifiPrint.scanSubnet(ip, port);
+                    if (found && found !== 'none') {
+                      document.getElementById('wifi-ip').value = found;
+                      saveWifi(found, port);
+                      showToast('Printer found: ' + found);
+                    } else {
+                      showToast('No 9100 printer found, using Print Service');
+                    }
+                  } else {
+                    showToast('Scan sirf APK mein chalega');
+                  }
+                } catch { showToast('Scan error'); }
+              }
+              function triggerUsbPrint() {
+                if (!activePreviewBill) return;
+                const payload = buildBillText(activePreviewBill) + '\n\n\n';
+                try {
+                  if (window.AndroidUsbPrint && window.AndroidUsbPrint.printUsb) {
+                    const res = window.AndroidUsbPrint.printUsb(payload);
+                    showToast(res || 'USB print sent');
+                  } else {
+                    triggerNativePrint();
+                  }
+                } catch { triggerNativePrint(); }
+              }
+              function shareBillImage() {
+                if (!activePreviewBill) return;
+                const b64 = renderBillPngBase64(activePreviewBill);
+                try {
+                  if (window.AndroidShare && window.AndroidShare.sharePngBase64) {
+                    window.AndroidShare.sharePngBase64(activePreviewBill.invNo + '.png', b64);
+                    return;
+                  }
+                } catch {}
+                copyTextSafe(buildBillText(activePreviewBill), 'Bill text');
               }
               function copyPreviewText() { if (!activePreviewBill) return; copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
-              function sharePreviewBill() {
-                if (!activePreviewBill) return;
-                const txt = buildBillText(activePreviewBill);
-                if (navigator.share) {
-                  navigator.share({ title: activePreviewBill.invNo, text: txt }).catch(() => copyTextSafe(txt, 'Bill text'));
-                } else {
-                  copyTextSafe(txt, 'Bill text');
-                }
-              }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
               function copyTextSafe(txt, label) {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -492,12 +566,27 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > android_build/app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+            <cache-path name="shared_bills" path="bills/" />
+          </paths>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/res/xml/device_filter.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <usb-device class="7" />
+          </resources>
+          EOF
+
           cat << 'EOF' > android_build/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+            <uses-feature android:name="android.hardware.usb.host" android:required="false" />
             <application
                 android:allowBackup="true"
                 android:usesCleartextTraffic="true"
@@ -510,7 +599,22 @@ jobs:
                   <action android:name="android.intent.action.MAIN" />
                   <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
+                <intent-filter>
+                  <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+                </intent-filter>
+                <meta-data
+                    android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                    android:resource="@xml/device_filter" />
               </activity>
+              <provider
+                  android:name="androidx.core.content.FileProvider"
+                  android:authorities="${applicationId}.fileprovider"
+                  android:exported="false"
+                  android:grantUriPermissions="true">
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/file_paths" />
+              </provider>
             </application>
           </manifest>
           EOF
@@ -531,16 +635,26 @@ jobs:
           package com.futurecalculator.app
 
           import android.annotation.SuppressLint
+          import android.app.PendingIntent
           import android.content.Context
+          import android.content.Intent
+          import android.hardware.usb.UsbConstants
+          import android.hardware.usb.UsbDevice
+          import android.hardware.usb.UsbManager
+          import android.os.Build
           import android.os.Bundle
           import android.print.PrintAttributes
           import android.print.PrintManager
+          import android.util.Base64
           import android.webkit.JavascriptInterface
           import android.webkit.WebChromeClient
           import android.webkit.WebSettings
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.FileProvider
+          import java.io.File
+          import java.io.FileOutputStream
           import java.io.OutputStreamWriter
           import java.net.InetSocketAddress
           import java.net.Socket
@@ -564,8 +678,8 @@ jobs:
                   fun printRaw(ip: String, port: Int, text: String): String {
                       return try {
                           Socket().use { socket ->
-                              socket.connect(InetSocketAddress(ip, port), 4000)
-                              socket.soTimeout = 4000
+                              socket.connect(InetSocketAddress(ip, port), 3500)
+                              socket.soTimeout = 3500
                               val out = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
                               out.write("\u001B\u0040")
                               out.write(text)
@@ -575,6 +689,74 @@ jobs:
                           "Wi-Fi print sent to $ip:$port"
                       } catch (e: Exception) {
                           "Wi-Fi error: ${e.message ?: "connect failed"}"
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun scanSubnet(baseIp: String, port: Int): String {
+                      val parts = baseIp.split(".")
+                      if (parts.size != 4) return "none"
+                      val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
+                      val candidates = listOf(100, 101, 1, 200, 250, 254, 10, 50, 80, 120)
+                      for (host in candidates) {
+                          val target = "$prefix$host"
+                          try {
+                              Socket().use { s ->
+                                  s.connect(InetSocketAddress(target, port), 220)
+                                  return target
+                              }
+                          } catch (_: Exception) {}
+                      }
+                      return "none"
+                  }
+              }
+
+              inner class UsbPrintBridge {
+                  @JavascriptInterface
+                  fun printUsb(text: String): String {
+                      val usbManager = getSystemService(Context.USB_SERVICE) as? UsbManager ?: return "USB unavailable"
+                      val device: UsbDevice = usbManager.deviceList.values.firstOrNull() ?: return "No USB printer connected"
+                      if (!usbManager.hasPermission(device)) {
+                          val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                          val pi = PendingIntent.getBroadcast(this@MainActivity, 0, Intent("com.futurecalculator.USB_PERM"), flags)
+                          usbManager.requestPermission(device, pi)
+                          return "USB permission requested, tap again"
+                      }
+                      for (i in 0 until device.interfaceCount) {
+                          val intf = device.getInterface(i)
+                          for (e in 0 until intf.endpointCount) {
+                              val ep = intf.getEndpoint(e)
+                              if (ep.type == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.direction == UsbConstants.USB_DIR_OUT) {
+                                  val conn = usbManager.openDevice(device) ?: return "USB open failed"
+                                  conn.claimInterface(intf, true)
+                                  val bytes = ("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000").toByteArray(Charsets.UTF_8)
+                                  conn.bulkTransfer(ep, bytes, bytes.size, 3000)
+                                  conn.releaseInterface(intf)
+                                  conn.close()
+                                  return "USB OTG print sent"
+                              }
+                          }
+                      }
+                      return "No bulk OUT endpoint found"
+                  }
+              }
+
+              inner class ShareBridge {
+                  @JavascriptInterface
+                  fun sharePngBase64(fileName: String, base64Png: String) {
+                      runOnUiThread {
+                          try {
+                              val dir = File(cacheDir, "bills").apply { mkdirs() }
+                              val file = File(dir, fileName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                              FileOutputStream(file).use { it.write(Base64.decode(base64Png, Base64.DEFAULT)) }
+                              val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                              val intent = Intent(Intent.ACTION_SEND).apply {
+                                  type = "image/png"
+                                  putExtra(Intent.EXTRA_STREAM, uri)
+                                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                              }
+                              startActivity(Intent.createChooser(intent, "Share Bill"))
+                          } catch (_: Exception) {}
                       }
                   }
               }
@@ -590,6 +772,8 @@ jobs:
                   settings.allowFileAccess = true
                   webView.addJavascriptInterface(PrintBridge(), "AndroidPrint")
                   webView.addJavascriptInterface(WifiPrintBridge(), "AndroidWifiPrint")
+                  webView.addJavascriptInterface(UsbPrintBridge(), "AndroidUsbPrint")
+                  webView.addJavascriptInterface(ShareBridge(), "AndroidShare")
                   webView.webChromeClient = WebChromeClient()
                   webView.webViewClient = WebViewClient()
                   webView.loadUrl("file:///android_asset/index.html")
