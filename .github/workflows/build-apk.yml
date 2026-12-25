@@ -55,63 +55,67 @@ jobs:
             <title>Future Calculator & Billing</title>
             <style>
               :root {
-                --bg: #070d1a; --card: #111c33; --card-2: #0a1222; --text: #f8fafc;
-                --muted: #94a3b8; --accent: #38bdf8; --accent-2: #22c55e; --warn: #f59e0b; --danger: #ef4444; --border: #263654;
+                --bg: #050914; --card: rgba(15, 25, 48, 0.94); --card-2: #081122; --text: #f8fafc;
+                --muted: #94a3b8; --accent: #00e5ff; --accent-2: #10b981; --warn: #f59e0b; --danger: #ef4444; --border: rgba(56, 189, 248, 0.24);
               }
               * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-              body { margin: 0; background: var(--bg); color: var(--text); }
+              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); }
               header {
-                position: sticky; top: 0; z-index: 10; background: rgba(7, 13, 26, 0.96);
+                position: sticky; top: 0; z-index: 10; background: rgba(5, 9, 20, 0.94); backdrop-filter: blur(10px);
                 border-bottom: 1px solid var(--border); padding: 12px 14px;
                 display: flex; justify-content: space-between; align-items: center; gap: 8px;
               }
               .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
-              .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+              .brand { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
               .brand span { color: var(--accent); }
-              .sub-brand { font-size: 11px; color: #cbd5e1; }
+              .sub-brand { font-size: 11px; color: #7dd3fc; font-weight: 600; }
               .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px 14px 0; max-width: 920px; margin: 0 auto; }
-              .tab-btn { padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; }
-              .tab-btn.active { background: var(--accent); color: #06121e; border-color: var(--accent); }
+              .tab-btn { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 13px; }
+              .tab-btn.active { background: linear-gradient(135deg, #00e5ff, #3b82f6); color: #04101c; border-color: transparent; }
               main { padding: 14px; max-width: 920px; margin: 0 auto; }
               .panel { display: none; }
               .panel.active { display: block; }
-              .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+              .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
               .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
               .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
               .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
               .stat-box .k { font-size: 11px; color: var(--muted); }
-              .stat-box .v { font-size: 16px; font-weight: 700; color: var(--accent); margin-top: 3px; }
+              .stat-box .v { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 3px; }
               label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
               input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; }
-              button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 600; }
-              .btn-primary { background: var(--accent); color: #06121e; border-color: var(--accent); }
-              .btn-success { background: var(--accent-2); color: #06210f; border-color: var(--accent-2); }
-              .btn-warn { background: var(--warn); color: #1f1400; border-color: var(--warn); }
+              button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; }
+              .btn-primary { background: linear-gradient(135deg, #00e5ff, #0284c7); color: #04101c; border-color: transparent; }
+              .btn-success { background: linear-gradient(135deg, #22c55e, #059669); color: #041b0d; border-color: transparent; }
+              .btn-warn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #1f1400; border-color: transparent; }
               .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-              .btn-sm { padding: 6px 8px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
+              .btn-sm { padding: 6px 9px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
               .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; color: #f8fafc; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
               .toast.show { opacity: 1; }
-              .calc-display { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: right; margin-bottom: 10px; }
-              .calc-expr { font-size: 13px; color: var(--muted); min-height: 18px; word-break: break-all; }
-              .calc-val { font-size: 32px; font-weight: 700; margin-top: 4px; word-break: break-all; }
+              .calc-display { background: linear-gradient(180deg, #060d1c, #0d1a33); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: right; margin-bottom: 10px; }
+              .calc-expr { font-size: 13px; color: #7dd3fc; min-height: 18px; word-break: break-all; }
+              .calc-val { font-size: 34px; font-weight: 900; margin-top: 4px; word-break: break-all; color: #fff; }
               .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-              .calc-grid button { padding: 16px; font-size: 18px; }
+              .calc-grid button { padding: 16px; font-size: 18px; border-radius: 12px; }
+              .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+              .menu-btn { text-align: left; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); }
+              .menu-btn .m-name { font-size: 13px; font-weight: 800; color: #fff; }
+              .menu-btn .m-rate { font-size: 12px; color: var(--accent); margin-top: 2px; }
               table { width: 100%; border-collapse: collapse; margin-top: 8px; }
               th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; font-size: 13px; vertical-align: top; }
-              th { color: var(--muted); font-weight: 600; }
+              th { color: var(--muted); font-weight: 700; }
               .right { text-align: right; }
               .totals { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 14px; }
-              .grand { font-size: 18px; font-weight: 700; color: var(--accent-2); }
+              .grand { font-size: 18px; font-weight: 900; color: #34d399; }
               .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-              .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--card-2); font-size: 11px; color: var(--muted); }
+              .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); font-size: 11px; color: #7dd3fc; font-weight: 700; }
               .pill.paid { background: rgba(34,197,94,0.18); color: #86efac; }
               .pill.due { background: rgba(245,158,11,0.18); color: #fcd34d; }
               .emi-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
               .emi-stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-              .emi-stat .val { font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 4px; }
-              .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.92); padding: 16px; overflow: auto; }
+              .emi-stat .val { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+              .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.94); padding: 16px; overflow: auto; }
               .preview-overlay.open { display: block; }
-              .preview-card { background: #fff; color: #000; border-radius: 12px; padding: 16px; max-width: 720px; margin: 0 auto; }
+              .preview-card { background: #fff; color: #000; border-radius: 14px; padding: 16px; max-width: 720px; margin: 0 auto; }
               .wifi-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-top: 12px; color: #0f172a; }
               .wifi-box label { color: #334155; }
               .wifi-box input { background: #fff; color: #0f172a; border-color: #cbd5e1; }
@@ -133,7 +137,7 @@ jobs:
             <header>
               <div class="brand-wrap">
                 <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
-                <div class="sub-brand">Super Abhishek Intelligence</div>
+                <div class="sub-brand">Super Abhishek Intelligence • Counter & Billing</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
             </header>
@@ -162,6 +166,17 @@ jobs:
               <section id="tab-billing" class="panel">
                 <div class="card">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong>Quick Rate Menu (Optional)</strong><span class="pill">Tap = +1 Qty</span>
+                  </div>
+                  <div id="menu-grid" class="menu-grid"></div>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>Menu Item Name</label><input id="menu-name" placeholder="e.g. Chai / Coffee" /></div>
+                    <div><label>Rate (₹)</label><input id="menu-rate" type="number" min="0" step="any" placeholder="20" /></div>
+                    <div style="display:flex; align-items:flex-end;"><button class="btn-sm btn-success" style="width:100%;padding:10px;" onclick="saveMenuItem()">Save Rate</button></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                     <strong>Invoice Details</strong><span id="editing-badge" class="pill">New Bill</span>
                   </div>
                   <div class="row" style="margin-top:10px;">
@@ -169,14 +184,14 @@ jobs:
                     <div><label>Date</label><input id="inv-date" type="date" /></div>
                     <div><label>Customer Name</label><input id="cust-name" list="cust-datalist" oninput="autofillCustomer()" /><datalist id="cust-datalist"></datalist></div>
                     <div><label>Customer Phone</label><input id="cust-phone" /></div>
-                    <div><label>Status</label><select id="inv-status"><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+                    <div><label>Status</label><select id="inv-status"><option value="Paid">Paid</option><option value="Pending">Pending (Udhaar)</option></select></div>
                     <div><label>Payment Mode</label><select id="pay-mode"><option value="cash">Cash (No QR)</option><option value="qr">Online QR (UPI)</option></select></div>
                   </div>
                 </div>
                 <div class="card">
-                  <strong>Items</strong>
+                  <strong>Custom / Manual Items</strong>
                   <div class="row" style="margin-top:10px;">
-                    <div><label>Item Name</label><input id="item-name" placeholder="Product / service" /></div>
+                    <div><label>Item Name</label><input id="item-name" placeholder="Any custom item / service" /></div>
                     <div><label>Qty</label><input id="item-qty" type="number" min="0.01" step="any" value="1" /></div>
                     <div><label>Rate (₹)</label><input id="item-rate" type="number" min="0" step="any" placeholder="0" /></div>
                     <div style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" onclick="addItem()">+ Add Item</button></div>
@@ -204,15 +219,15 @@ jobs:
                 <div class="stats-grid">
                   <div class="stat-box"><div class="k">Total Bills</div><div id="st-count" class="v">0</div></div>
                   <div class="stat-box"><div class="k">Revenue</div><div id="st-rev" class="v">₹0</div></div>
-                  <div class="stat-box"><div class="k">Pending Due</div><div id="st-due" class="v">₹0</div></div>
+                  <div class="stat-box"><div class="k">Udhaar Due</div><div id="st-due" class="v">₹0</div></div>
                 </div>
                 <div class="card">
                   <div class="row">
                     <div><label>Search Bill / Customer / Phone</label><input id="history-search" oninput="renderHistory()" /></div>
-                    <div><label>Status Filter</label><select id="history-status" onchange="renderHistory()"><option value="all">All</option><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+                    <div><label>Status Filter</label><select id="history-status" onchange="renderHistory()"><option value="all">All</option><option value="Paid">Paid</option><option value="Pending">Pending (Udhaar)</option></select></div>
                   </div>
                 </div>
-                <div class="card"><strong>Customer History Summary</strong><table><thead><tr><th>Customer</th><th class="right">Bills</th><th class="right">Total Spent</th></tr></thead><tbody id="customer-summary-body"></tbody></table></div>
+                <div class="card"><strong>Customer Khata Summary</strong><table><thead><tr><th>Customer</th><th class="right">Bills</th><th class="right">Total</th></tr></thead><tbody id="customer-summary-body"></tbody></table></div>
                 <div class="card"><strong>Saved Bills</strong><table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table></div>
                 <div class="card">
                   <strong>Backup & Export</strong>
@@ -290,6 +305,7 @@ jobs:
                 <div class="actions-bar" style="margin-top:14px;">
                   <button class="btn-primary" onclick="triggerNativePrint()">Print / Save PDF</button>
                   <button class="btn-success" onclick="shareBillJpg()">Share Bill (JPG)</button>
+                  <button class="btn-warn" onclick="confirmVoiceReceived()">Voice Confirm</button>
                   <button style="background:#e2e8f0; color:#0f172a;" onclick="copyPreviewText()">Copy Text</button>
                   <button style="background:#0f172a; color:#fff;" onclick="closePreview()">Close</button>
                 </div>
@@ -298,23 +314,47 @@ jobs:
             <div id="print-sheet" class="print-sheet"></div>
             <div id="toast" class="toast"></div>
             <script>
-              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1';
+              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1', STORAGE_MENU = 'sai_future_calc_menu_v1';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
               function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
               function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || document.getElementById('shop-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop & UPI setup saved'); }
               function loadWifi() { try { return { ip: '192.168.1.100', port: 9100, ...JSON.parse(localStorage.getItem(STORAGE_WIFI) || '{}') }; } catch { return { ip: '192.168.1.100', port: 9100 }; } }
               function saveWifi(ip, port) { localStorage.setItem(STORAGE_WIFI, JSON.stringify({ ip, port })); }
+              function loadMenu() {
+                const def = [{ name: 'Chai', rate: 20 }, { name: 'Coffee', rate: 50 }, { name: 'Samosa', rate: 15 }, { name: 'Biscuit', rate: 10 }];
+                try { const arr = JSON.parse(localStorage.getItem(STORAGE_MENU) || 'null'); return Array.isArray(arr) && arr.length ? arr : def; } catch { return def; }
+              }
+              function saveMenuItem() {
+                const name = (document.getElementById('menu-name').value || '').trim();
+                const rate = parseFloat(document.getElementById('menu-rate').value);
+                if (!name || !Number.isFinite(rate) || rate < 0) return showToast('Menu item & rate daalo');
+                const menu = loadMenu();
+                const idx = menu.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+                if (idx >= 0) menu[idx].rate = rate; else menu.push({ name, rate });
+                localStorage.setItem(STORAGE_MENU, JSON.stringify(menu));
+                document.getElementById('menu-name').value = ''; document.getElementById('menu-rate').value = '';
+                renderMenu(); showToast('Rate saved: ' + name + ' ₹' + rate);
+              }
+              function renderMenu() {
+                const menu = loadMenu();
+                document.getElementById('menu-grid').innerHTML = menu.map(m => `<button class="menu-btn" onclick="addMenuItemToBill('${esc(m.name)}', ${Number(m.rate)})"><div class="m-name">${esc(m.name)}</div><div class="m-rate">₹${Number(m.rate).toFixed(0)}</div></button>`).join('');
+              }
+              function addMenuItemToBill(name, rate) {
+                const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate));
+                if (ex) ex.qty += 1; else currentItems.push({ name, qty: 1, rate: Number(rate) });
+                renderItems(); showToast('+1 ' + name);
+              }
               function loadBills() { try { return JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]'); } catch { return []; } }
               function saveBillsList(list) { localStorage.setItem(STORAGE_BILLS, JSON.stringify(list)); }
-              function switchTab(name) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name)); if (name === 'history') renderHistory(); if (name === 'billing') refreshCustomerDatalist(); if (name === 'emi') calcEmi(); }
+              function switchTab(name) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name)); if (name === 'history') renderHistory(); if (name === 'billing') { refreshCustomerDatalist(); renderMenu(); } if (name === 'emi') calcEmi(); }
               function calcAppend(ch) { calcExpr += ch; document.getElementById('calc-expr').textContent = calcExpr; try { const s = calcExpr.replace(/%/g, '/100'); if (/^[0-9+\-*/().%\s]+$/.test(s)) { const r = Function('"use strict";return (' + s + ')')(); if (Number.isFinite(r)) document.getElementById('calc-val').textContent = r; } } catch {} }
               function calcClear() { calcExpr = ''; document.getElementById('calc-expr').textContent = ''; document.getElementById('calc-val').textContent = '0'; }
               function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calc-expr').textContent = calcExpr; }
               function calcEquals() { try { const r = Function('"use strict";return (' + calcExpr.replace(/%/g, '/100') + ')')(); document.getElementById('calc-val').textContent = Number.isFinite(r) ? r : 'Error'; calcExpr = Number.isFinite(r) ? String(r) : ''; } catch { document.getElementById('calc-val').textContent = 'Error'; } }
               function sendResultToBill() { const val = parseFloat(document.getElementById('calc-val').textContent) || 0; startNewBill(false); currentItems.push({ name: 'Calculated Item', qty: 1, rate: val }); renderItems(); switchTab('billing'); showToast('Sent to bill'); }
               function nextInvoiceNumber() { return 'INV-' + (101 + loadBills().length); }
-              function startNewBill(keepTab = true) { editingBillId = null; currentItems = []; document.getElementById('editing-badge').textContent = 'New Bill'; document.getElementById('inv-no').value = nextInvoiceNumber(); document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10); document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = ''; document.getElementById('inv-status').value = 'Paid'; document.getElementById('pay-mode').value = 'cash'; document.getElementById('inv-discount').value = 0; document.getElementById('inv-gst').value = '18'; renderItems(); if (!keepTab) switchTab('billing'); }
+              function startNewBill(keepTab = true) { editingBillId = null; currentItems = []; document.getElementById('editing-badge').textContent = 'New Bill'; document.getElementById('inv-no').value = nextInvoiceNumber(); document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10); document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = ''; document.getElementById('inv-status').value = 'Paid'; document.getElementById('pay-mode').value = 'cash'; document.getElementById('inv-discount').value = 0; document.getElementById('inv-gst').value = '18'; renderItems(); renderMenu(); if (!keepTab) switchTab('billing'); }
               function addItem() { const name = document.getElementById('item-name').value.trim(); const qty = parseFloat(document.getElementById('item-qty').value) || 0; const rate = parseFloat(document.getElementById('item-rate').value) || 0; if (!name || qty <= 0) return showToast('Item name & qty daalo'); currentItems.push({ name, qty, rate }); document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = ''; renderItems(); showToast('Item added'); }
               function removeItem(i) { currentItems.splice(i, 1); renderItems(); }
               function getTotals() { const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0); const disc = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0); const gstPct = parseFloat(document.getElementById('inv-gst').value) || 0; const gst = (Math.max(0, sub - disc) * gstPct) / 100; return { sub, disc, gstPct, gst, grand: Math.max(0, sub - disc) + gst }; }
@@ -358,42 +398,16 @@ jobs:
                 const amt = Number(bill.grandTotal || 0).toFixed(2);
                 return `upi://pay?pa=${encodeURIComponent(shop.upi)}&pn=${encodeURIComponent(shop.upiName || shop.name || 'SAI Billing')}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(bill.invNo || 'Bill')}`;
               }
-              function drawQrMatrixOnCanvas(ctx, text, x, y, size) {
-                const n = 25;
-                const cell = size / n;
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x, y, size, size);
-                ctx.fillStyle = '#0f172a';
-                const drawFinder = (gx, gy) => {
-                  ctx.fillRect(x + gx * cell, y + gy * cell, cell * 7, cell * 7);
-                  ctx.fillStyle = '#ffffff';
-                  ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, cell * 5, cell * 5);
-                  ctx.fillStyle = '#0f172a';
-                  ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, cell * 3, cell * 3);
-                };
-                drawFinder(0, 0); drawFinder(n - 7, 0); drawFinder(0, n - 7);
-                for (let i = 8; i < n - 8; i++) {
-                  if (i % 2 === 0) {
-                    ctx.fillRect(x + i * cell, y + 6 * cell, cell, cell);
-                    ctx.fillRect(x + 6 * cell, y + i * cell, cell, cell);
+              function renderQrDataUrl(text) {
+                try {
+                  if (window.AndroidQr && window.AndroidQr.makeQrBase64) {
+                    const b64 = window.AndroidQr.makeQrBase64(text, 240);
+                    if (b64) return 'data:image/png;base64,' + b64;
                   }
-                }
-                let hash = 2166136261;
-                for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-                for (let r = 0; r < n; r++) {
-                  for (let c = 0; c < n; c++) {
-                    const inFinder = (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
-                    const inTiming = r === 6 || c === 6;
-                    if (inFinder || inTiming) continue;
-                    const bit = ((hash ^ (r * 37 + c * 19 + (r * c))) >>> ((r + c * 3) % 16)) & 1;
-                    if (bit) ctx.fillRect(x + c * cell, y + r * cell, cell + 0.5, cell + 0.5);
-                  }
-                }
-              }
-              function renderQrDataUrl(upiUri) {
-                const c = document.createElement('canvas');
-                c.width = 220; c.height = 220;
-                drawQrMatrixOnCanvas(c.getContext('2d'), upiUri, 0, 0, 220);
+                } catch {}
+                const c = document.createElement('canvas'); c.width = 220; c.height = 220;
+                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,220,220);
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('UPI QR', 82, 112);
                 return c.toDataURL('image/png');
               }
               function buildInvoiceHtml(bill) {
@@ -403,7 +417,7 @@ jobs:
                 const qrSrc = upiUri ? renderQrDataUrl(upiUri) : '';
                 const qrBlock = isQr
                   ? (upiUri
-                    ? `<div class="qr-box"><img src="${qrSrc}" alt="UPI QR" style="width:92px;height:92px;border-radius:6px;border:1px solid #cbd5e1;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;margin-top:2px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">Amount: ₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>`
+                    ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" alt="UPI QR" style="width:110px;height:110px;border-radius:6px;border:1px solid #cbd5e1;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;margin-top:2px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">Amount: ₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>`
                     : `<div class="qr-box" style="font-size:12px;color:#475569;">UPI ID सेट करें: <strong>Saved Bills & History → Shop Profile</strong>.</div>`)
                   : `<div class="qr-box" style="font-size:12px;color:#334155;">Payment Mode: <strong>Cash</strong></div>`;
                 return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:18px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:12px 14px;"><div style="font-size:12px;margin-bottom:8px;">${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}<br/><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status||'Paid')}</strong></div><table style="color:#0f172a;"><thead><tr><th style="color:#475569;">Item</th><th class="right" style="color:#475569;">Qty</th><th class="right" style="color:#475569;">Rate</th><th class="right" style="color:#475569;">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:10px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;margin-top:4px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:10px 0 0;font-size:12px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
@@ -411,10 +425,8 @@ jobs:
               function buildBillText(bill) {
                 const shop = loadShop();
                 const isQr = (bill.paymentMode || 'cash') === 'qr';
-                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
                 const lines = [
-                  shop.name,
-                  shop.address || '',
+                  shop.name, shop.address || '',
                   [shop.phone ? 'Ph: ' + shop.phone : '', shop.gstin ? 'GSTIN: ' + shop.gstin : ''].filter(Boolean).join(' | '),
                   `Invoice: ${bill.invNo} | Date: ${bill.date} | Status: ${bill.status || 'Paid'}`,
                   `Customer: ${bill.customerName}${bill.customerPhone ? ' (' + bill.customerPhone + ')' : ''}`,
@@ -435,105 +447,55 @@ jobs:
                 const shop = loadShop();
                 const isQr = (bill.paymentMode || 'cash') === 'qr';
                 const upiUri = isQr ? buildUpiUri(bill, shop) : '';
-                const W = 820;
-                const itemRows = bill.items.length;
-                const qrSectionH = upiUri ? 210 : 0;
-                const H = 360 + itemRows * 42 + qrSectionH;
-                const canvas = document.createElement('canvas');
-                canvas.width = W; canvas.height = H;
+                const W = 820, H = 360 + bill.items.length * 42 + (upiUri ? 210 : 0);
+                const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
                 const ctx = canvas.getContext('2d');
-
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(0, 0, W, H);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(24, 24, W - 48, H - 48);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(24, 24, W - 48, 108);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 30px sans-serif';
-                ctx.fillText(shop.name || 'SAI Billing', 48, 70);
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '18px sans-serif';
-                ctx.fillText(shop.address || '', 48, 104);
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 20px sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(bill.invNo || '', W - 48, 70);
-                ctx.fillStyle = '#f8fafc';
-                ctx.font = '17px sans-serif';
-                ctx.fillText(bill.date || '', W - 48, 104);
-                ctx.textAlign = 'left';
-
-                let y = 166;
-                ctx.fillStyle = '#0f172a';
-                ctx.font = '20px sans-serif';
+                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(24, 24, W - 48, H - 48);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(24, 24, W - 48, 108);
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(shop.name || 'SAI Billing', 48, 70);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '18px sans-serif'; ctx.fillText(shop.address || '', 48, 104);
+                ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(bill.invNo || '', W - 48, 70);
+                ctx.fillStyle = '#f8fafc'; ctx.font = '17px sans-serif'; ctx.fillText(bill.date || '', W - 48, 104); ctx.textAlign = 'left';
+                let y = 166; ctx.fillStyle = '#0f172a'; ctx.font = '20px sans-serif';
                 ctx.fillText(`Customer: ${bill.customerName} ${bill.customerPhone ? '(' + bill.customerPhone + ')' : ''}`, 48, y);
                 ctx.fillText(`Status: ${bill.status || 'Paid'}  |  Mode: ${isQr ? 'Online QR' : 'Cash'}`, 48, y + 32);
-
-                y += 64;
-                ctx.fillStyle = '#f1f5f9';
-                ctx.fillRect(48, y - 24, W - 96, 36);
-                ctx.fillStyle = '#334155';
-                ctx.font = 'bold 18px sans-serif';
-                ctx.fillText('Item', 58, y);
-                ctx.fillText('Qty', 470, y);
-                ctx.fillText('Rate', 560, y);
-                ctx.textAlign = 'right';
-                ctx.fillText('Amount', W - 58, y);
-                ctx.textAlign = 'left';
-
-                ctx.font = '19px sans-serif';
-                ctx.fillStyle = '#0f172a';
+                y += 64; ctx.fillStyle = '#f1f5f9'; ctx.fillRect(48, y - 24, W - 96, 36);
+                ctx.fillStyle = '#334155'; ctx.font = 'bold 18px sans-serif';
+                ctx.fillText('Item', 58, y); ctx.fillText('Qty', 470, y); ctx.fillText('Rate', 560, y); ctx.textAlign = 'right'; ctx.fillText('Amount', W - 58, y); ctx.textAlign = 'left';
+                ctx.font = '19px sans-serif'; ctx.fillStyle = '#0f172a';
                 for (const it of bill.items) {
                   y += 40;
-                  ctx.fillText(String(it.name).slice(0, 34), 58, y);
-                  ctx.fillText(String(it.qty), 470, y);
-                  ctx.fillText(Number(it.rate).toFixed(2), 560, y);
-                  ctx.textAlign = 'right';
-                  ctx.fillText((it.qty * it.rate).toFixed(2), W - 58, y);
-                  ctx.textAlign = 'left';
-                  ctx.strokeStyle = '#e2e8f0';
-                  ctx.beginPath(); ctx.moveTo(48, y + 12); ctx.lineTo(W - 48, y + 12); ctx.stroke();
+                  ctx.fillText(String(it.name).slice(0, 34), 58, y); ctx.fillText(String(it.qty), 470, y); ctx.fillText(Number(it.rate).toFixed(2), 560, y);
+                  ctx.textAlign = 'right'; ctx.fillText((it.qty * it.rate).toFixed(2), W - 58, y); ctx.textAlign = 'left';
+                  ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(48, y + 12); ctx.lineTo(W - 48, y + 12); ctx.stroke();
                 }
-
-                y += 44;
-                ctx.textAlign = 'right';
-                ctx.font = '20px sans-serif';
+                y += 44; ctx.textAlign = 'right'; ctx.font = '20px sans-serif';
                 ctx.fillText(`Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`, W - 58, y);
                 ctx.fillText(`Discount: -Rs.${Number(bill.discount).toFixed(2)}`, W - 58, y + 30);
                 ctx.fillText(`GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`, W - 58, y + 60);
-                ctx.font = 'bold 26px sans-serif';
-                ctx.fillStyle = '#15803d';
-                ctx.fillText(`Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, W - 58, y + 98);
-                ctx.textAlign = 'left';
-
+                ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#15803d';
+                ctx.fillText(`Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, W - 58, y + 98); ctx.textAlign = 'left';
                 if (upiUri) {
                   const qy = y + 120;
-                  ctx.fillStyle = '#f8fafc';
-                  ctx.fillRect(48, qy, W - 96, 168);
-                  ctx.strokeStyle = '#cbd5e1';
-                  ctx.strokeRect(48, qy, W - 96, 168);
-                  drawQrMatrixOnCanvas(ctx, upiUri, 64, qy + 16, 136);
-                  ctx.fillStyle = '#0f172a';
-                  ctx.font = 'bold 22px sans-serif';
-                  ctx.fillText('UPI QR Payment', 222, qy + 52);
-                  ctx.font = '19px sans-serif';
-                  ctx.fillText(shop.upi, 222, qy + 88);
-                  ctx.font = 'bold 20px sans-serif';
-                  ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 222, qy + 126);
+                  ctx.fillStyle = '#f8fafc'; ctx.fillRect(48, qy, W - 96, 168);
+                  ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(48, qy, W - 96, 168);
+                  const imgEl = document.getElementById('preview-qr-img');
+                  if (imgEl && imgEl.complete) ctx.drawImage(imgEl, 64, qy + 16, 136, 136);
+                  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('UPI QR Payment', 222, qy + 52);
+                  ctx.font = '19px sans-serif'; ctx.fillText(shop.upi, 222, qy + 88);
+                  ctx.font = 'bold 20px sans-serif'; ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 222, qy + 126);
                   y = qy + 188;
-                } else {
-                  y += 132;
-                }
-
-                ctx.fillStyle = '#475569';
-                ctx.font = '19px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(shop.note || 'Thank you for your business!', W / 2, y);
-                ctx.textAlign = 'left';
-
+                } else { y += 132; }
+                ctx.fillStyle = '#475569'; ctx.font = '19px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(shop.note || 'Thank you for your business!', W / 2, y); ctx.textAlign = 'left';
                 return canvas.toDataURL('image/jpeg', 0.95).split(',')[1] || '';
+              }
+              function confirmVoiceReceived() {
+                if (!activePreviewBill) return;
+                const amt = Number(activePreviewBill.grandTotal || 0).toFixed(0);
+                try { if (window.AndroidVoice && window.AndroidVoice.speak) window.AndroidVoice.speak('Payment of ' + amt + ' rupees received'); } catch {}
+                showToast('Voice alert: ₹' + amt + ' received');
               }
               function setPreviewMode(mode) {
                 if (!activePreviewBill) return;
@@ -554,18 +516,12 @@ jobs:
               function openBillPreview(bill) {
                 activePreviewBill = { ...bill, paymentMode: bill.paymentMode || 'cash' };
                 document.getElementById('preview-format').value = activePreviewBill.format || 'a4';
-                syncPreviewFormat();
-                setPreviewMode(activePreviewBill.paymentMode);
+                syncPreviewFormat(); setPreviewMode(activePreviewBill.paymentMode);
                 document.getElementById('preview-overlay').classList.add('open');
               }
               function openCurrentPreview() { if (!currentItems.length) return showToast('Pehle item add karo'); openBillPreview(collectBillData()); }
               function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (!b) return; openBillPreview(b); }
-              function triggerNativePrint() {
-                try {
-                  if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage();
-                  else window.print();
-                } catch {}
-              }
+              function triggerNativePrint() { try { if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage(); else window.print(); } catch {} }
               function triggerWifiPrint() {
                 if (!activePreviewBill) return;
                 const ip = (document.getElementById('wifi-ip').value || '').trim();
@@ -573,12 +529,7 @@ jobs:
                 if (!ip) return showToast('Printer IP daalo');
                 saveWifi(ip, port);
                 const payload = buildBillText(activePreviewBill) + '\n\n\n';
-                try {
-                  if (window.AndroidWifiPrint && window.AndroidWifiPrint.printRaw) {
-                    const res = window.AndroidWifiPrint.printRaw(ip, port, payload);
-                    showToast(res || 'Sent to Wi-Fi printer');
-                  } else { showToast('Wi-Fi print sirf APK mein chalega'); }
-                } catch { showToast('Wi-Fi print error'); }
+                try { if (window.AndroidWifiPrint && window.AndroidWifiPrint.printRaw) showToast(window.AndroidWifiPrint.printRaw(ip, port, payload) || 'Sent'); else showToast('APK only'); } catch { showToast('Wi-Fi error'); }
               }
               function scanWifiPrinters() {
                 const ip = (document.getElementById('wifi-ip').value || '192.168.1.100').trim();
@@ -586,64 +537,41 @@ jobs:
                 try {
                   if (window.AndroidWifiPrint && window.AndroidWifiPrint.scanSubnet) {
                     const found = window.AndroidWifiPrint.scanSubnet(ip, port);
-                    if (found && found !== 'none') {
-                      document.getElementById('wifi-ip').value = found;
-                      saveWifi(found, port);
-                      showToast('Printer found: ' + found);
-                    } else { showToast('No 9100 printer found'); }
-                  } else { showToast('Scan sirf APK mein chalega'); }
-                } catch { showToast('Scan error'); }
+                    if (found && found !== 'none') { document.getElementById('wifi-ip').value = found; saveWifi(found, port); showToast('Found: ' + found); }
+                    else showToast('No 9100 printer found');
+                  }
+                } catch {}
               }
               function triggerUsbPrint() {
                 if (!activePreviewBill) return;
                 const payload = buildBillText(activePreviewBill) + '\n\n\n';
-                try {
-                  if (window.AndroidUsbPrint && window.AndroidUsbPrint.printUsb) {
-                    const res = window.AndroidUsbPrint.printUsb(payload);
-                    showToast(res || 'USB print sent');
-                  } else { showToast('USB print sirf APK mein chalega'); }
-                } catch { showToast('USB print error'); }
+                try { if (window.AndroidUsbPrint && window.AndroidUsbPrint.printUsb) showToast(window.AndroidUsbPrint.printUsb(payload) || 'Sent'); else showToast('APK only'); } catch {}
               }
               function shareBillJpg() {
                 if (!activePreviewBill) return;
                 const b64 = renderBillJpgBase64(activePreviewBill);
-                try {
-                  if (window.AndroidShare && window.AndroidShare.shareJpgBase64) {
-                    window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64);
-                    return;
-                  }
-                } catch {}
+                try { if (window.AndroidShare && window.AndroidShare.shareJpgBase64) { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); return; } } catch {}
                 copyTextSafe(buildBillText(activePreviewBill), 'Bill text');
               }
               function copyPreviewText() { if (!activePreviewBill) return; copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
-              function copyTextSafe(txt, label) {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                  navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label + ':', txt));
-                } else { prompt(label + ':', txt); }
-              }
+              function copyTextSafe(txt, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label + ':', txt)); else prompt(label + ':', txt); }
               function exportBackup() { copyTextSafe(JSON.stringify(loadBills()), 'Backup JSON'); }
               function downloadBackupFile() {
                 const blob = new Blob([JSON.stringify(loadBills(), null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'sai-bills-backup-' + new Date().toISOString().slice(0,10) + '.json';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                const url = URL.createObjectURL(blob); const a = document.createElement('a');
+                a.href = url; a.download = 'sai-bills-backup-' + new Date().toISOString().slice(0,10) + '.json';
+                document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
                 showToast('Backup JSON downloaded');
               }
               function copySummaryReport() {
                 const bills = loadBills();
                 const rev = bills.reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
                 const due = bills.filter(b => (b.status||'Paid') === 'Pending').reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
-                const txt = `SAI Billing Summary\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nPending Due: ₹${due.toFixed(2)}`;
-                copyTextSafe(txt, 'Summary');
+                copyTextSafe(`SAI Billing Summary\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nUdhaar Due: ₹${due.toFixed(2)}`, 'Summary');
               }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
-              function importBackup() { try { const arr = JSON.parse(document.getElementById('import-json').value); if (!Array.isArray(arr)) return showToast('Invalid JSON'); saveBillsList(arr); renderHistory(); showToast('Backup restored (' + arr.length + ')'); } catch { showToast('Invalid JSON'); } }
+              function importBackup() { try { const arr = JSON.parse(document.getElementById('import-json').value); if (!Array.isArray(arr)) return showToast('Invalid JSON'); saveBillsList(arr); renderHistory(); showToast('Restored (' + arr.length + ')'); } catch { showToast('Invalid JSON'); } }
               function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
               function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
               function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -686,8 +614,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 3
-              versionName "1.2"
+              versionCode 5
+              versionName "2.1"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -696,21 +624,18 @@ jobs:
           dependencies {
             implementation 'androidx.appcompat:appcompat:1.6.1'
             implementation 'com.google.android.material:material:1.11.0'
+            implementation 'com.google.zxing:core:3.5.3'
           }
           EOF
 
           cat << 'EOF' > android_build/app/src/main/res/xml/file_paths.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <paths>
-            <cache-path name="shared_bills" path="bills/" />
-          </paths>
+          <paths><cache-path name="shared_bills" path="bills/" /></paths>
           EOF
 
           cat << 'EOF' > android_build/app/src/main/res/xml/device_filter.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-            <usb-device class="7" />
-          </resources>
+          <resources><usb-device class="7" /></resources>
           EOF
 
           cat << 'EOF' > android_build/app/src/main/AndroidManifest.xml
@@ -732,21 +657,15 @@ jobs:
                   <action android:name="android.intent.action.MAIN" />
                   <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
-                <intent-filter>
-                  <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
-                </intent-filter>
-                <meta-data
-                    android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                    android:resource="@xml/device_filter" />
+                <intent-filter><action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" /></intent-filter>
+                <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/device_filter" />
               </activity>
               <provider
                   android:name="androidx.core.content.FileProvider"
                   android:authorities="${applicationId}.fileprovider"
                   android:exported="false"
                   android:grantUriPermissions="true">
-                <meta-data
-                    android:name="android.support.FILE_PROVIDER_PATHS"
-                    android:resource="@xml/file_paths" />
+                <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
               </provider>
             </application>
           </manifest>
@@ -759,7 +678,7 @@ jobs:
           cat << 'EOF' > android_build/app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent" android:layout_height="match_parent" android:background="#040711">
+              android:layout_width="match_parent" android:layout_height="match_parent" android:background="#050914">
             <WebView android:id="@+id/futureCalcWebView" android:layout_width="match_parent" android:layout_height="match_parent" />
           </FrameLayout>
           EOF
@@ -771,6 +690,8 @@ jobs:
           import android.app.PendingIntent
           import android.content.Context
           import android.content.Intent
+          import android.graphics.Bitmap
+          import android.graphics.Color
           import android.hardware.usb.UsbConstants
           import android.hardware.usb.UsbDevice
           import android.hardware.usb.UsbManager
@@ -779,6 +700,7 @@ jobs:
           import android.os.Bundle
           import android.print.PrintAttributes
           import android.print.PrintManager
+          import android.speech.tts.TextToSpeech
           import android.util.Base64
           import android.webkit.JavascriptInterface
           import android.webkit.WebChromeClient
@@ -788,14 +710,49 @@ jobs:
           import android.webkit.WebViewClient
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.content.FileProvider
+          import com.google.zxing.BarcodeFormat
+          import com.google.zxing.EncodeHintType
+          import com.google.zxing.qrcode.QRCodeWriter
+          import java.io.ByteArrayOutputStream
           import java.io.File
           import java.io.FileOutputStream
           import java.io.OutputStreamWriter
           import java.net.InetSocketAddress
           import java.net.Socket
+          import java.util.Locale
 
           class MainActivity : AppCompatActivity() {
               private lateinit var webView: WebView
+              private var tts: TextToSpeech? = null
+
+              inner class QrBridge {
+                  @JavascriptInterface
+                  fun makeQrBase64(text: String, size: Int): String {
+                      return try {
+                          val s = size.coerceIn(120, 600)
+                          val hints = mapOf(EncodeHintType.MARGIN to 1)
+                          val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, s, s, hints)
+                          val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
+                          for (x in 0 until s) {
+                              for (y in 0 until s) {
+                                  bmp.setPixel(x, y, if (matrix[x, y]) Color.parseColor("#0F172A") else Color.WHITE)
+                              }
+                          }
+                          val baos = ByteArrayOutputStream()
+                          bmp.compress(Bitmap.CompressFormat.PNG, 100, baos)
+                          Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+                      } catch (_: Exception) { "" }
+                  }
+              }
+
+              inner class VoiceBridge {
+                  @JavascriptInterface
+                  fun speak(msg: String) {
+                      runOnUiThread {
+                          try { tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "sai_pay") } catch (_: Exception) {}
+                      }
+                  }
+              }
 
               inner class PrintBridge {
                   @JavascriptInterface
@@ -816,15 +773,11 @@ jobs:
                               socket.connect(InetSocketAddress(ip, port), 3500)
                               socket.soTimeout = 3500
                               val out = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
-                              out.write("\u001B\u0040")
-                              out.write(text)
-                              out.write("\u001D\u0056\u0042\u0000")
+                              out.write("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000")
                               out.flush()
                           }
                           "Wi-Fi print sent to $ip:$port"
-                      } catch (e: Exception) {
-                          "Wi-Fi error: ${e.message ?: "connect failed"}"
-                      }
+                      } catch (e: Exception) { "Wi-Fi error: ${e.message ?: "connect failed"}" }
                   }
 
                   @JavascriptInterface
@@ -832,15 +785,9 @@ jobs:
                       val parts = baseIp.split(".")
                       if (parts.size != 4) return "none"
                       val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
-                      val candidates = listOf(100, 101, 1, 200, 250, 254, 10, 50, 80, 120)
-                      for (host in candidates) {
+                      for (host in listOf(100, 101, 1, 200, 250, 254, 10, 50, 80, 120)) {
                           val target = "$prefix$host"
-                          try {
-                              Socket().use { s ->
-                                  s.connect(InetSocketAddress(target, port), 220)
-                                  return target
-                              }
-                          } catch (_: Exception) {}
+                          try { Socket().use { s -> s.connect(InetSocketAddress(target, port), 220); return target } } catch (_: Exception) {}
                       }
                       return "none"
                   }
@@ -866,8 +813,7 @@ jobs:
                                   conn.claimInterface(intf, true)
                                   val bytes = ("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000").toByteArray(Charsets.UTF_8)
                                   conn.bulkTransfer(ep, bytes, bytes.size, 3000)
-                                  conn.releaseInterface(intf)
-                                  conn.close()
+                                  conn.releaseInterface(intf); conn.close()
                                   return "USB OTG print sent"
                               }
                           }
@@ -901,11 +847,16 @@ jobs:
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
+                  tts = TextToSpeech(this) { status ->
+                      if (status == TextToSpeech.SUCCESS) tts?.language = Locale("en", "IN")
+                  }
                   webView = findViewById(R.id.futureCalcWebView)
                   val settings: WebSettings = webView.settings
                   settings.javaScriptEnabled = true
                   settings.domStorageEnabled = true
                   settings.allowFileAccess = true
+                  webView.addJavascriptInterface(QrBridge(), "AndroidQr")
+                  webView.addJavascriptInterface(VoiceBridge(), "AndroidVoice")
                   webView.addJavascriptInterface(PrintBridge(), "AndroidPrint")
                   webView.addJavascriptInterface(WifiPrintBridge(), "AndroidWifiPrint")
                   webView.addJavascriptInterface(UsbPrintBridge(), "AndroidUsbPrint")
@@ -915,16 +866,18 @@ jobs:
                       override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                           val url = request?.url?.toString() ?: return false
                           if (url.startsWith("upi://") || url.startsWith("intent://")) {
-                              try {
-                                  val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                  startActivity(intent)
-                              } catch (_: Exception) {}
+                              try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
                               return true
                           }
                           return false
                       }
                   }
                   webView.loadUrl("file:///android_asset/index.html")
+              }
+
+              override fun onDestroy() {
+                  tts?.stop(); tts?.shutdown()
+                  super.onDestroy()
               }
 
               @Deprecated("Deprecated in Java")
@@ -950,11 +903,20 @@ jobs:
           import os
           src = Image.open("icon.png").convert("RGB")
           w, h = src.size
-          mx, my = int(w * 0.34), int(h * 0.34)
-          cropped = src.crop((mx, my, w - mx, h - my))
+          px = src.load()
+          bg = px[0, 0]
+          def diff(a, b): return abs(a[0]-b[0]) + abs(a[1]-b[1]) + abs(a[2]-b[2])
+          min_x, min_y, max_x, max_y = w, h, 0, 0
+          for y in range(h):
+              for x in range(w):
+                  if diff(px[x, y], bg) > 42:
+                      if x < min_x: min_x = x
+                      if y < min_y: min_y = y
+                      if x > max_x: max_x = x
+                      if y > max_y: max_y = y
+          cropped = src.crop((min_x, min_y, max_x + 1, max_y + 1)) if (max_x > min_x and max_y > min_y) else src
           side = min(cropped.size)
-          left = (cropped.width - side) // 2
-          top = (cropped.height - side) // 2
+          left = (cropped.width - side) // 2; top = (cropped.height - side) // 2
           sq = cropped.crop((left, top, left + side, top + side))
           for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
               out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
@@ -962,21 +924,9 @@ jobs:
               resized = sq.resize((sz, sz), Image.Resampling.LANCZOS)
               resized.save(f"{out_dir}/ic_launcher.png", "PNG")
               resized.save(f"{out_dir}/ic_launcher_round.png", "PNG")
+              resized.save(f"{out_dir}/ic_launcher_foreground.png", "PNG")
+              Image.new("RGB", (sz, sz), resized.getpixel((0, 0))).save(f"{out_dir}/ic_launcher_background.png", "PNG")
           PYEOF
-            else
-              for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-                folder="${d%%:*}"
-                sz="${d##*:}"
-                out_dir="android_build/app/src/main/res/mipmap-${folder}"
-                mkdir -p "$out_dir"
-                if command -v convert >/dev/null 2>&1; then
-                  convert "icon.png" -shave 34%x34% -resize "${sz}x${sz}^" -gravity center -extent "${sz}x${sz}" "$out_dir/ic_launcher.png"
-                  cp "$out_dir/ic_launcher.png" "$out_dir/ic_launcher_round.png"
-                else
-                  cp "icon.png" "$out_dir/ic_launcher.png"
-                  cp "icon.png" "$out_dir/ic_launcher_round.png"
-                fi
-              done
             fi
           fi
 
@@ -999,4 +949,3 @@ jobs:
         with:
           name: Future-Calculator-APK
           path: android_build/app/build/outputs/apk/debug/app-debug.apk
-
