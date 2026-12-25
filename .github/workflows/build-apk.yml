@@ -96,10 +96,12 @@ jobs:
               .calc-val { font-size: 34px; font-weight: 900; margin-top: 4px; word-break: break-all; color: #fff; }
               .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
               .calc-grid button { padding: 16px; font-size: 18px; border-radius: 12px; }
-              .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
-              .menu-btn { text-align: left; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); }
-              .menu-btn .m-name { font-size: 13px; font-weight: 800; color: #fff; }
-              .menu-btn .m-rate { font-size: 12px; color: var(--accent); margin-top: 2px; }
+              .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+              .menu-tile { position: relative; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); }
+              .menu-del { position: absolute; top: 6px; right: 6px; padding: 2px 6px; font-size: 11px; border-radius: 8px; background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+              .menu-click { width: 100%; text-align: left; background: transparent; border: 0; padding: 0 18px 0 0; }
+              .menu-click .m-name { font-size: 13px; font-weight: 800; color: #fff; }
+              .menu-click .m-rate { font-size: 12px; color: var(--accent); margin-top: 2px; }
               table { width: 100%; border-collapse: collapse; margin-top: 8px; }
               th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; font-size: 13px; vertical-align: top; }
               th { color: var(--muted); font-weight: 700; }
@@ -137,7 +139,7 @@ jobs:
             <header>
               <div class="brand-wrap">
                 <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
-                <div class="sub-brand">Super Abhishek Intelligence • Counter & Billing</div>
+                <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
             </header>
@@ -166,7 +168,11 @@ jobs:
               <section id="tab-billing" class="panel">
                 <div class="card">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong>Quick Rate Menu (Optional)</strong><span class="pill">Tap = +1 Qty</span>
+                    <strong>Quick Rate Menu (Optional)</strong>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                      <span class="pill">Tap = +1 Qty</span>
+                      <button class="btn-sm" onclick="clearAllMenu()">Clear All</button>
+                    </div>
                   </div>
                   <div id="menu-grid" class="menu-grid"></div>
                   <div class="row" style="margin-top:10px;">
@@ -230,10 +236,14 @@ jobs:
                 <div class="card"><strong>Customer Khata Summary</strong><table><thead><tr><th>Customer</th><th class="right">Bills</th><th class="right">Total</th></tr></thead><tbody id="customer-summary-body"></tbody></table></div>
                 <div class="card"><strong>Saved Bills</strong><table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table></div>
                 <div class="card">
-                  <strong>Backup & Export</strong>
+                  <strong>Phone Backup & Restore (Safe if Phone Breaks)</strong>
+                  <div class="row" style="margin-top:10px;">
+                    <div><label>Backup Mobile Number</label><input id="backup-phone" placeholder="9876543210" oninput="saveBackupPhone()" /></div>
+                  </div>
                   <div class="actions-bar">
                     <button class="btn-primary" onclick="exportBackup()">Copy JSON Backup</button>
                     <button class="btn-success" onclick="downloadBackupFile()">Download .JSON</button>
+                    <button class="btn-warn" onclick="shareBackupFile()">Share Backup File</button>
                     <button onclick="copySummaryReport()">Copy Summary</button>
                     <button onclick="toggleImportBox()">Import Backup</button>
                   </div>
@@ -314,17 +324,20 @@ jobs:
             <div id="print-sheet" class="print-sheet"></div>
             <div id="toast" class="toast"></div>
             <script>
-              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1', STORAGE_MENU = 'sai_future_calc_menu_v1';
+              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1', STORAGE_MENU = 'sai_future_calc_menu_v1', STORAGE_BACKUP_PHONE = 'sai_future_calc_backup_phone_v1';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
               function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
               function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || document.getElementById('shop-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop & UPI setup saved'); }
+              function loadBackupPhone() { return localStorage.getItem(STORAGE_BACKUP_PHONE) || ''; }
+              function saveBackupPhone() { const v = (document.getElementById('backup-phone').value || '').replace(/[^0-9+]/g, ''); localStorage.setItem(STORAGE_BACKUP_PHONE, v); }
               function loadWifi() { try { return { ip: '192.168.1.100', port: 9100, ...JSON.parse(localStorage.getItem(STORAGE_WIFI) || '{}') }; } catch { return { ip: '192.168.1.100', port: 9100 }; } }
               function saveWifi(ip, port) { localStorage.setItem(STORAGE_WIFI, JSON.stringify({ ip, port })); }
               function loadMenu() {
                 const def = [{ name: 'Chai', rate: 20 }, { name: 'Coffee', rate: 50 }, { name: 'Samosa', rate: 15 }, { name: 'Biscuit', rate: 10 }];
-                try { const arr = JSON.parse(localStorage.getItem(STORAGE_MENU) || 'null'); return Array.isArray(arr) && arr.length ? arr : def; } catch { return def; }
+                try { const arr = JSON.parse(localStorage.getItem(STORAGE_MENU) || 'null'); return Array.isArray(arr) ? arr : def; } catch { return def; }
               }
+              function saveMenuList(list) { localStorage.setItem(STORAGE_MENU, JSON.stringify(list)); }
               function saveMenuItem() {
                 const name = (document.getElementById('menu-name').value || '').trim();
                 const rate = parseFloat(document.getElementById('menu-rate').value);
@@ -332,13 +345,24 @@ jobs:
                 const menu = loadMenu();
                 const idx = menu.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
                 if (idx >= 0) menu[idx].rate = rate; else menu.push({ name, rate });
-                localStorage.setItem(STORAGE_MENU, JSON.stringify(menu));
+                saveMenuList(menu);
                 document.getElementById('menu-name').value = ''; document.getElementById('menu-rate').value = '';
                 renderMenu(); showToast('Rate saved: ' + name + ' ₹' + rate);
               }
+              function deleteMenuItem(idx) {
+                const menu = loadMenu();
+                menu.splice(idx, 1);
+                saveMenuList(menu);
+                renderMenu(); showToast('Menu item removed');
+              }
+              function clearAllMenu() {
+                saveMenuList([]);
+                renderMenu(); showToast('All menu items cleared');
+              }
               function renderMenu() {
                 const menu = loadMenu();
-                document.getElementById('menu-grid').innerHTML = menu.map(m => `<button class="menu-btn" onclick="addMenuItemToBill('${esc(m.name)}', ${Number(m.rate)})"><div class="m-name">${esc(m.name)}</div><div class="m-rate">₹${Number(m.rate).toFixed(0)}</div></button>`).join('');
+                if (!menu.length) { document.getElementById('menu-grid').innerHTML = '<div style="font-size:12px;color:#94a3b8;">No menu items. Add below or use Custom Items.</div>'; return; }
+                document.getElementById('menu-grid').innerHTML = menu.map((m, i) => `<div class="menu-tile"><button class="menu-del" onclick="deleteMenuItem(${i})">×</button><button class="menu-click" onclick="addMenuItemToBill('${esc(m.name)}', ${Number(m.rate)})"><div class="m-name">${esc(m.name)}</div><div class="m-rate">₹${Number(m.rate).toFixed(0)}</div></button></div>`).join('');
               }
               function addMenuItemToBill(name, rate) {
                 const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate));
@@ -494,8 +518,24 @@ jobs:
               function confirmVoiceReceived() {
                 if (!activePreviewBill) return;
                 const amt = Number(activePreviewBill.grandTotal || 0).toFixed(0);
-                try { if (window.AndroidVoice && window.AndroidVoice.speak) window.AndroidVoice.speak('Payment of ' + amt + ' rupees received'); } catch {}
-                showToast('Voice alert: ₹' + amt + ' received');
+                const msg = `Payment of ${amt} rupees received`;
+                let spoke = false;
+                try {
+                  if (window.AndroidVoice && window.AndroidVoice.speak) {
+                    const res = window.AndroidVoice.speak(msg);
+                    if (res !== 'tts_not_ready') spoke = true;
+                  }
+                } catch {}
+                if (!spoke && 'speechSynthesis' in window) {
+                  try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(msg);
+                    u.lang = 'en-IN';
+                    window.speechSynthesis.speak(u);
+                    spoke = true;
+                  } catch {}
+                }
+                showToast(spoke ? ('Voice alert: ₹' + amt + ' received') : 'Voice engine ready ho raha hai, ek baar aur tap karo');
               }
               function setPreviewMode(mode) {
                 if (!activePreviewBill) return;
@@ -553,14 +593,31 @@ jobs:
                 try { if (window.AndroidShare && window.AndroidShare.shareJpgBase64) { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); return; } } catch {}
                 copyTextSafe(buildBillText(activePreviewBill), 'Bill text');
               }
+              function buildBackupPayload() {
+                const phone = (loadBackupPhone() || loadShop().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
+                return JSON.stringify({ phone, savedAt: new Date().toISOString(), menu: loadMenu(), shop: loadShop(), bills: loadBills() }, null, 2);
+              }
+              function shareBackupFile() {
+                const phone = (loadBackupPhone() || loadShop().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
+                const fileName = `sai-bills-${phone}.json`;
+                const text = buildBackupPayload();
+                try {
+                  if (window.AndroidShare && window.AndroidShare.shareTextFile) {
+                    window.AndroidShare.shareTextFile(fileName, text);
+                    return;
+                  }
+                } catch {}
+                downloadBackupFile();
+              }
               function copyPreviewText() { if (!activePreviewBill) return; copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
               function copyTextSafe(txt, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label + ':', txt)); else prompt(label + ':', txt); }
-              function exportBackup() { copyTextSafe(JSON.stringify(loadBills()), 'Backup JSON'); }
+              function exportBackup() { copyTextSafe(buildBackupPayload(), 'Backup JSON'); }
               function downloadBackupFile() {
-                const blob = new Blob([JSON.stringify(loadBills(), null, 2)], { type: 'application/json' });
+                const phone = (loadBackupPhone() || loadShop().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
+                const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
                 const url = URL.createObjectURL(blob); const a = document.createElement('a');
-                a.href = url; a.download = 'sai-bills-backup-' + new Date().toISOString().slice(0,10) + '.json';
+                a.href = url; a.download = `sai-bills-${phone}-${new Date().toISOString().slice(0,10)}.json`;
                 document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
                 showToast('Backup JSON downloaded');
               }
@@ -571,11 +628,21 @@ jobs:
                 copyTextSafe(`SAI Billing Summary\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nUdhaar Due: ₹${due.toFixed(2)}`, 'Summary');
               }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
-              function importBackup() { try { const arr = JSON.parse(document.getElementById('import-json').value); if (!Array.isArray(arr)) return showToast('Invalid JSON'); saveBillsList(arr); renderHistory(); showToast('Restored (' + arr.length + ')'); } catch { showToast('Invalid JSON'); } }
+              function importBackup() {
+                try {
+                  const parsed = JSON.parse(document.getElementById('import-json').value);
+                  const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.bills) ? parsed.bills : null);
+                  if (!arr) return showToast('Invalid JSON');
+                  saveBillsList(arr);
+                  if (!Array.isArray(parsed) && Array.isArray(parsed.menu)) saveMenuList(parsed.menu);
+                  if (!Array.isArray(parsed) && parsed.phone) { localStorage.setItem(STORAGE_BACKUP_PHONE, String(parsed.phone)); document.getElementById('backup-phone').value = String(parsed.phone); }
+                  renderHistory(); renderMenu(); showToast('Restored (' + arr.length + ' bills)');
+                } catch { showToast('Invalid JSON'); }
+              }
               function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
               function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
               function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name || 'SAI Billing'; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
+              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name || 'SAI Billing'; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; document.getElementById('backup-phone').value = loadBackupPhone() || s.phone || ''; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
             </script>
           </body>
           </html>
@@ -614,8 +681,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 5
-              versionName "2.1"
+              versionCode 6
+              versionName "2.2"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -665,7 +732,9 @@ jobs:
                   android:authorities="${applicationId}.fileprovider"
                   android:exported="false"
                   android:grantUriPermissions="true">
-                <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/file_paths" />
               </provider>
             </application>
           </manifest>
@@ -724,6 +793,7 @@ jobs:
           class MainActivity : AppCompatActivity() {
               private lateinit var webView: WebView
               private var tts: TextToSpeech? = null
+              private var ttsReady = false
 
               inner class QrBridge {
                   @JavascriptInterface
@@ -747,10 +817,17 @@ jobs:
 
               inner class VoiceBridge {
                   @JavascriptInterface
-                  fun speak(msg: String) {
+                  fun speak(msg: String): String {
                       runOnUiThread {
-                          try { tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "sai_pay") } catch (_: Exception) {}
+                          try {
+                              val engine = tts
+                              if (engine != null && ttsReady) {
+                                  engine.setSpeechRate(0.95f)
+                                  engine.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "sai_pay")
+                              }
+                          } catch (_: Exception) {}
                       }
+                      return if (ttsReady) "ok" else "tts_not_ready"
                   }
               }
 
@@ -841,6 +918,25 @@ jobs:
                           } catch (_: Exception) {}
                       }
                   }
+
+                  @JavascriptInterface
+                  fun shareTextFile(fileName: String, content: String) {
+                      runOnUiThread {
+                          try {
+                              val dir = File(cacheDir, "bills").apply { mkdirs() }
+                              val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                              val file = File(dir, if (safeName.endsWith(".json", true)) safeName else "$safeName.json")
+                              file.writeText(content, Charsets.UTF_8)
+                              val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
+                              val intent = Intent(Intent.ACTION_SEND).apply {
+                                  type = "application/json"
+                                  putExtra(Intent.EXTRA_STREAM, uri)
+                                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                              }
+                              startActivity(Intent.createChooser(intent, "Share Backup File"))
+                          } catch (_: Exception) {}
+                      }
+                  }
               }
 
               @SuppressLint("SetJavaScriptEnabled")
@@ -848,7 +944,13 @@ jobs:
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
                   tts = TextToSpeech(this) { status ->
-                      if (status == TextToSpeech.SUCCESS) tts?.language = Locale("en", "IN")
+                      if (status == TextToSpeech.SUCCESS) {
+                          val res = tts?.setLanguage(Locale("en", "IN"))
+                          if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                              tts?.language = Locale.US
+                          }
+                          ttsReady = true
+                      }
                   }
                   webView = findViewById(R.id.futureCalcWebView)
                   val settings: WebSettings = webView.settings
@@ -896,11 +998,12 @@ jobs:
           EOF
 
           rm -rf android_build/app/src/main/res/mipmap-anydpi-v26
-          if [ -f "icon.png" ] && python3 -c "from PIL import Image" >/dev/null 2>&1; then
-            python3 - << 'PYEOF'
+          ICON_SRC=$(find . -maxdepth 3 -iname "icon.png" -not -path "./android_build/*" | head -n 1)
+          if [ -n "$ICON_SRC" ] && python3 -c "from PIL import Image" >/dev/null 2>&1; then
+            ICON_SRC="$ICON_SRC" python3 - << 'PYEOF'
           from PIL import Image
           import os
-          src = Image.open("icon.png").convert("RGB")
+          src = Image.open(os.environ["ICON_SRC"]).convert("RGB")
           w, h = src.size
           px = src.load()
           bg = px[0, 0]
@@ -921,8 +1024,6 @@ jobs:
               resized = sq.resize((sz, sz), Image.Resampling.LANCZOS)
               resized.save(f"{out_dir}/ic_launcher.png", "PNG")
               resized.save(f"{out_dir}/ic_launcher_round.png", "PNG")
-              resized.save(f"{out_dir}/ic_launcher_foreground.png", "PNG")
-              Image.new("RGB", (sz, sz), resized.getpixel((0, 0))).save(f"{out_dir}/ic_launcher_background.png", "PNG")
           PYEOF
           elif python3 -c "from PIL import Image, ImageDraw" >/dev/null 2>&1; then
             python3 - << 'PYEOF'
