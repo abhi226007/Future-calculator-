@@ -52,17 +52,17 @@ jobs:
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Future Calculator v3.0</title>
+            <title>Future Calculator v3.1</title>
             <style>
               :root {
                 --bg: #050914; --card: rgba(15, 25, 48, 0.94); --card-2: #081122; --text: #f8fafc;
                 --muted: #94a3b8; --accent: #00e5ff; --accent-2: #10b981; --warn: #f59e0b; --danger: #ef4444; --border: rgba(56, 189, 248, 0.24);
               }
               * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); padding-bottom: 40px; }
+              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); padding-bottom: 54px; }
               header {
                 position: sticky; top: 0; z-index: 10; background: rgba(5, 9, 20, 0.95); backdrop-filter: blur(10px);
-                border-bottom: 1px solid var(--border); padding: 12px 14px;
+                border-bottom: 1px solid var(--border); padding: 11px 14px;
                 display: flex; justify-content: space-between; align-items: center; gap: 8px;
               }
               .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
@@ -81,7 +81,7 @@ jobs:
               @media(min-width:600px){ .stats-grid { grid-template-columns: repeat(4, 1fr); } .tabs { grid-template-columns: repeat(5, 1fr); } }
               .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
               .stat-box .k { font-size: 11px; color: var(--muted); }
-              .stat-box .v { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 3px; }
+              .stat-box .v { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 3px; }
               label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
               input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; }
               button { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; font-size: 13px; }
@@ -93,6 +93,8 @@ jobs:
               .btn-sm { padding: 5px 8px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
               .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; color: #f8fafc; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; max-width: 92vw; text-align: center; }
               .toast.show { opacity: 1; }
+              .undo-bar { display:none; position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%); background:#0f172a; border:1px solid #f59e0b; color:#fef3c7; padding:8px 14px; border-radius:12px; z-index:98; gap:10px; align-items:center; font-size:12px; }
+              .undo-bar.show { display:flex; }
               .calc-display { background: linear-gradient(180deg, #060d1c, #0d1a33); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: right; margin-bottom: 10px; }
               .calc-expr { font-size: 13px; color: #7dd3fc; min-height: 18px; word-break: break-all; }
               .calc-val { font-size: 34px; font-weight: 900; margin-top: 4px; word-break: break-all; color: #fff; }
@@ -131,7 +133,7 @@ jobs:
               .mode-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
               .print-sheet { display: none; }
               @media print {
-                header, .tabs, main, .preview-overlay { display: none !important; }
+                header, .tabs, main, .preview-overlay, .undo-bar { display: none !important; }
                 body { background: #fff; color: #000; }
                 .print-sheet { display: block !important; padding: 12px; color: #000; }
                 .print-sheet.thermal { width: 76mm; margin: 0 auto; font-size: 12px; }
@@ -142,7 +144,7 @@ jobs:
           <body>
             <header>
               <div class="brand-wrap">
-                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.0</span></div>
+                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.1</span> <span id="backup-badge" class="pill">Backup OK</span></div>
                 <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
@@ -181,6 +183,7 @@ jobs:
                     <strong>Voice Order & Quick Menu</strong>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button class="btn-sm btn-voice" onclick="startVoiceOrder()">🎤 Bolkar Bill</button>
+                      <button class="btn-sm" onclick="duplicateLastBill()">Copy Last Bill</button>
                       <button class="btn-sm" onclick="clearAllMenu()">Clear Menu</button>
                     </div>
                   </div>
@@ -203,7 +206,7 @@ jobs:
                   </div>
                   <div id="held-bills-bar" class="chip-row"></div>
                   <div class="row" style="margin-top:9px;">
-                    <div><label>Invoice No.</label><input id="inv-no" /></div>
+                    <div><label>Invoice / Token No.</label><input id="inv-no" /></div>
                     <div><label>Date</label><input id="inv-date" type="date" /></div>
                     <div><label>Customer Name</label><input id="cust-name" list="cust-datalist" oninput="autofillCustomer()" /><datalist id="cust-datalist"></datalist></div>
                     <div><label>Customer Phone</label><input id="cust-phone" /></div>
@@ -253,33 +256,46 @@ jobs:
                 </div>
               </section>
 
-              <!-- 3. HISTORY & KHATA -->
+              <!-- 3. HISTORY, KHATA & RECYCLE BIN -->
               <section id="tab-history" class="panel">
                 <div class="stats-grid">
                   <div class="stat-box"><div class="k">Total Bills</div><div id="st-count" class="v">0</div></div>
                   <div class="stat-box"><div class="k">Revenue</div><div id="st-rev" class="v">₹0</div></div>
                   <div class="stat-box"><div class="k">Udhaar Due</div><div id="st-due" class="v">₹0</div></div>
-                  <div class="stat-box"><div class="k">Today Cash / UPI</div><div id="st-today" class="v">₹0 / ₹0</div></div>
+                  <div class="stat-box"><div class="k">Est. Profit</div><div id="st-profit" class="v" style="color:#34d399;">₹0</div></div>
                 </div>
 
                 <div class="card">
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
                     <strong>Saved Bills & Udhaar Khata</strong>
-                    <button class="btn-sm btn-warn" onclick="copyDayEndReport()">Day-End Z-Report</button>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button class="btn-sm btn-warn" onclick="copyDayEndReport()">Day-End Z-Report</button>
+                      <button class="btn-sm" onclick="copyCustomerStatement()">Customer Ledger</button>
+                    </div>
                   </div>
                   <div class="row" style="margin-top:8px;">
                     <div><label>Search Bill / Customer / Phone</label><input id="history-search" oninput="renderHistory()" /></div>
                     <div><label>Status Filter</label><select id="history-status" onchange="renderHistory()"><option value="all">All</option><option value="Paid">Paid</option><option value="Pending">Pending (Udhaar)</option></select></div>
                   </div>
-                  <table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Due/Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table>
+                  <table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table>
                 </div>
 
                 <div class="card">
-                  <strong>Backup & Account Info (Phone Break-Proof)</strong>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <strong>Recycle Bin (Deleted Bills)</strong>
+                    <button class="btn-sm btn-danger" onclick="emptyTrash()">Empty Bin</button>
+                  </div>
+                  <table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Total</th><th>Actions</th></tr></thead><tbody id="trash-body"></tbody></table>
+                </div>
+
+                <div class="card">
+                  <strong>Account Profile, Credit Limit & Backup</strong>
                   <div class="row" style="margin-top:8px;">
                     <div><label>Backup Mobile Number</label><input id="backup-phone" placeholder="9876543210" oninput="saveBackupMeta()" /></div>
-                    <div><label>Owner Mail ID</label><input id="backup-email" placeholder="owner@gmail.com" oninput="saveBackupMeta()" /></div>
+                    <div><label>Owner Mail ID (Cloud Ready)</label><input id="backup-email" placeholder="owner@gmail.com" oninput="saveBackupMeta()" /></div>
+                    <div><label>Udhaar Credit Limit (₹)</label><input id="credit-limit" type="number" min="0" value="5000" oninput="saveBackupMeta()" /></div>
                   </div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Note: Real multi-phone OTP login & auto cloud restore ke liye Firebase/Supabase backend connect karna hoga; abhi JSON backup/restore offline safe hai.</div>
                   <div class="actions-bar">
                     <button class="btn-primary" onclick="exportBackup()">Copy JSON</button>
                     <button class="btn-success" onclick="downloadBackupFile()">Download .JSON</button>
@@ -347,6 +363,7 @@ jobs:
                   </div>
                   <div class="actions-bar">
                     <button class="btn-success" onclick="saveStockItem()">Save Stock Item</button>
+                    <button class="btn-warn" onclick="copyReorderList()">Reorder List (WA)</button>
                     <button class="btn-primary" onclick="loadSampleStock()">Demo Data</button>
                   </div>
                 </div>
@@ -356,6 +373,12 @@ jobs:
                 </div>
               </section>
             </main>
+
+            <!-- UNDO BAR -->
+            <div id="undo-bar" class="undo-bar">
+              <span id="undo-msg">Item added</span>
+              <button class="btn-sm btn-warn" onclick="undoLastAction()">Undo</button>
+            </div>
 
             <!-- PREVIEW & PRINT OVERLAY -->
             <div id="preview-overlay" class="preview-overlay">
@@ -388,7 +411,7 @@ jobs:
                 </div>
                 <div class="actions-bar" style="margin-top:12px;">
                   <button class="btn-primary" onclick="triggerNativePrint()">Print / PDF</button>
-                  <button class="btn-success" onclick="shareBillJpg()">Share JPG</button>
+                  <button class="btn-success" onclick="shareBillJpg()">Share JPG + QR</button>
                   <button class="btn-warn" onclick="confirmVoiceReceived()">🔊 Voice Confirm</button>
                   <button style="background:#e2e8f0; color:#0f172a;" onclick="copyPreviewText()">Copy Text</button>
                   <button style="background:#0f172a; color:#fff;" onclick="closePreview()">Close</button>
@@ -399,20 +422,42 @@ jobs:
             <div id="toast" class="toast"></div>
 
             <script>
-              const K_BILLS = 'sai_v3_bills', K_SHOP = 'sai_v3_shop', K_WIFI = 'sai_v3_wifi', K_MENU = 'sai_v3_menu', K_STOCK = 'sai_v3_stock', K_HELD = 'sai_v3_held', K_META = 'sai_v3_meta';
-              let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
+              const K_BILLS = 'sai_v31_bills', K_TRASH = 'sai_v31_trash', K_SHOP = 'sai_v31_shop', K_WIFI = 'sai_v31_wifi', K_MENU = 'sai_v31_menu', K_STOCK = 'sai_v31_stock', K_HELD = 'sai_v31_held', K_META = 'sai_v31_meta', K_BACKUP_AT = 'sai_v31_backup_at';
+              let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null, lastSnapshot = null, undoTimer = null;
 
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
               function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
               function loadJson(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch { return d; } }
               function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 
+              function pushUndo(msg) {
+                lastSnapshot = currentItems.map(x => ({ ...x }));
+                const bar = document.getElementById('undo-bar');
+                document.getElementById('undo-msg').textContent = msg;
+                bar.classList.add('show');
+                clearTimeout(undoTimer);
+                undoTimer = setTimeout(() => bar.classList.remove('show'), 3500);
+              }
+              function undoLastAction() {
+                if (!lastSnapshot) return;
+                currentItems = lastSnapshot; lastSnapshot = null;
+                document.getElementById('undo-bar').classList.remove('show');
+                renderItems(); showToast('Undone');
+              }
+
               function loadShop() { return { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!', ...loadJson(K_SHOP, {}) }; }
               function saveShop() { saveJson(K_SHOP, { name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() }); showToast('Shop setup saved'); }
-              function loadMeta() { return { phone: '', email: '', ...loadJson(K_META, {}) }; }
-              function saveBackupMeta() { saveJson(K_META, { phone: document.getElementById('backup-phone').value.trim(), email: document.getElementById('backup-email').value.trim() }); }
+              function loadMeta() { return { phone: '', email: '', creditLimit: 5000, ...loadJson(K_META, {}) }; }
+              function saveBackupMeta() { saveJson(K_META, { phone: document.getElementById('backup-phone').value.trim(), email: document.getElementById('backup-email').value.trim(), creditLimit: parseFloat(document.getElementById('credit-limit').value) || 5000 }); }
               function loadWifi() { return { ip: '192.168.1.100', port: 9100, ...loadJson(K_WIFI, {}) }; }
               function saveWifi(ip, port) { saveJson(K_WIFI, { ip, port }); }
+              function markBackupDone() { localStorage.setItem(K_BACKUP_AT, String(Date.now())); refreshBackupBadge(); }
+              function refreshBackupBadge() {
+                const last = parseInt(localStorage.getItem(K_BACKUP_AT) || '0', 10);
+                const el = document.getElementById('backup-badge');
+                if (!last || (Date.now() - last) > 3 * 86400000) { el.textContent = 'Backup Due'; el.className = 'pill due'; }
+                else { el.textContent = 'Backup OK'; el.className = 'pill paid'; }
+              }
 
               function loadMenu() {
                 const def = [{ name: 'Chai', rate: 20 }, { name: 'Coffee', rate: 50 }, { name: 'Samosa', rate: 15 }, { name: 'Biscuit', rate: 10 }];
@@ -437,6 +482,7 @@ jobs:
                   : '<div style="font-size:12px;color:#94a3b8;">No quick menu items.</div>';
               }
               function addMenuItemToBill(name, rate) {
+                pushUndo('+1 ' + name);
                 const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate));
                 if (ex) ex.qty += 1; else currentItems.push({ name, qty: 1, rate: Number(rate) });
                 renderItems(); showToast('+1 ' + name);
@@ -444,55 +490,43 @@ jobs:
 
               function speakLoud(text) {
                 let ok = false;
-                try { if (window.AndroidVoice && window.AndroidVoice.speak) { ok = window.AndroidVoice.speak(text) === 'ok'; } } catch {}
+                try { if (window.AndroidVoice && window.AndroidVoice.speak) ok = window.AndroidVoice.speak(text) === 'ok'; } catch {}
                 if (!ok && 'speechSynthesis' in window) {
-                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.94; u.pitch = 1.04; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
+                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.92; u.pitch = 1.05; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
                 }
                 return ok;
               }
               function startVoiceOrder() {
                 document.getElementById('voice-status').textContent = 'Sun raha hoon... boliye (e.g. "2 chai 1 samosa cash")';
-                try {
-                  if (window.AndroidVoice && window.AndroidVoice.listen) { window.AndroidVoice.listen(); return; }
-                } catch {}
-                document.getElementById('voice-status').textContent = 'Voice mic APK ke andar chalega.';
+                try { if (window.AndroidVoice && window.AndroidVoice.listen) { window.AndroidVoice.listen(); return; } } catch {}
                 showToast('Voice mic APK ke andar kaam karta hai');
               }
               window.onVoiceOrderResult = function(transcript) {
                 const txt = String(transcript || '').trim();
-                if (!txt) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi, dubara bolein.'; return; }
+                if (!txt) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi.'; return; }
                 document.getElementById('voice-status').textContent = 'Sunaa: "' + txt + '"';
-                const lower = txt.toLowerCase();
-                const menu = loadMenu();
-                let added = 0;
+                pushUndo('Voice order');
+                const lower = txt.toLowerCase(); const menu = loadMenu(); let added = 0;
                 const wordsMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5 };
                 for (const item of menu) {
                   const nm = item.name.toLowerCase();
                   if (lower.includes(nm)) {
                     let qty = 1;
-                    const re = new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-                    const m = lower.match(re);
+                    const m = lower.match(new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
                     if (m) qty = parseInt(m[1], 10) || wordsMap[m[1]] || 1;
                     const ex = currentItems.find(x => x.name.toLowerCase() === nm);
                     if (ex) ex.qty += qty; else currentItems.push({ name: item.name, qty, rate: Number(item.rate) });
                     added++;
                   }
                 }
-                if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('credit') || lower.includes('pending')) {
-                  document.getElementById('inv-status').value = 'Pending';
-                } else if (lower.includes('paid') || lower.includes('jama')) {
-                  document.getElementById('inv-status').value = 'Paid';
-                }
+                if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('credit')) document.getElementById('inv-status').value = 'Pending';
+                else if (lower.includes('paid')) document.getElementById('inv-status').value = 'Paid';
                 if (lower.includes('qr') || lower.includes('upi') || lower.includes('online')) document.getElementById('pay-mode').value = 'qr';
-                else if (lower.includes('cash') || lower.includes('nagad')) document.getElementById('pay-mode').value = 'cash';
+                else if (lower.includes('cash')) document.getElementById('pay-mode').value = 'cash';
                 renderItems();
                 const total = getTotals().grand.toFixed(0);
-                if (added > 0) {
-                  showToast(`Added ${added} item(s) • Total ₹${total}`);
-                  speakLoud(`Order updated. Total is ${total} rupees.`);
-                } else {
-                  showToast('Menu item match nahi hua: ' + txt);
-                }
+                if (added > 0) { showToast(`Added ${added} item(s) • ₹${total}`); speakLoud(`Order updated. Total is ${total} rupees.`); }
+                else showToast('Match nahi hua: ' + txt);
               };
 
               function loadStock() { return loadJson(K_STOCK, []); }
@@ -505,14 +539,12 @@ jobs:
                 const sell = parseFloat(document.getElementById('stk-sell').value) || 0;
                 const exp = document.getElementById('stk-exp').value || '';
                 if (!name) return showToast('Item name daalo');
-                const list = loadStock();
-                const idx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+                const list = loadStock(); const idx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
                 const obj = { name, qty, minQty, cost, sell, exp };
                 if (idx >= 0) list[idx] = obj; else list.push(obj);
                 saveStockList(list);
-                document.getElementById('stk-name').value = ''; document.getElementById('stk-qty').value = '';
-                document.getElementById('stk-cost').value = ''; document.getElementById('stk-sell').value = ''; document.getElementById('stk-exp').value = '';
-                renderStock(); showToast('Stock saved: ' + name);
+                ['stk-name','stk-qty','stk-cost','stk-sell','stk-exp'].forEach(id => document.getElementById(id).value = '');
+                renderStock(); showToast('Stock saved');
               }
               function adjStock(i, d) { const l = loadStock(); if (!l[i]) return; l[i].qty = Math.max(0, Number(l[i].qty) + d); saveStockList(l); renderStock(); }
               function delStock(i) { const l = loadStock(); l.splice(i, 1); saveStockList(l); renderStock(); }
@@ -524,6 +556,11 @@ jobs:
                 ]);
                 renderStock(); showToast('Demo stock loaded');
               }
+              function copyReorderList() {
+                const low = loadStock().filter(s => Number(s.qty) <= Number(s.minQty || 5));
+                if (!low.length) return showToast('Koi low-stock item nahi hai');
+                copyTextSafe('Reorder List:\n' + low.map(s => `- ${s.name}: qty ${s.qty} (min ${s.minQty})`).join('\n'), 'Reorder list');
+              }
               function deductStockForBill(items) {
                 const list = loadStock(); let changed = false;
                 for (const it of items) {
@@ -533,16 +570,11 @@ jobs:
                 if (changed) saveStockList(list);
               }
               function renderStock() {
-                const list = loadStock();
-                const now = Date.now();
-                let low = 0, expCnt = 0, profit = 0;
+                const list = loadStock(); const now = Date.now(); let low = 0, expCnt = 0, profit = 0;
                 const rows = list.map((s, i) => {
-                  const isLow = Number(s.qty) <= Number(s.minQty || 5);
-                  if (isLow) low++;
-                  const isExp = s.exp && (new Date(s.exp).getTime() - now) < 7 * 86400000;
-                  if (isExp) expCnt++;
-                  const pu = Math.max(0, Number(s.sell || 0) - Number(s.cost || 0));
-                  profit += pu * Number(s.qty || 0);
+                  const isLow = Number(s.qty) <= Number(s.minQty || 5); if (isLow) low++;
+                  const isExp = s.exp && (new Date(s.exp).getTime() - now) < 7 * 86400000; if (isExp) expCnt++;
+                  const pu = Math.max(0, Number(s.sell || 0) - Number(s.cost || 0)); profit += pu * Number(s.qty || 0);
                   return `<tr><td><strong>${esc(s.name)}</strong>${isLow?' <span class="pill low">LOW</span>':''}${isExp?' <span class="pill due">EXP '+esc(s.exp)+'</span>':''}</td><td class="right">${s.qty}</td><td class="right">₹${pu.toFixed(0)}</td><td><button class="btn-sm btn-success" onclick="adjStock(${i},1)">+1</button><button class="btn-sm" onclick="adjStock(${i},-1)">-1</button><button class="btn-sm btn-danger" onclick="delStock(${i})">×</button></td></tr>`;
                 }).join('');
                 document.getElementById('inv-st-count').textContent = String(list.length);
@@ -568,7 +600,9 @@ jobs:
 
               function loadBills() { return loadJson(K_BILLS, []); }
               function saveBillsList(l) { saveJson(K_BILLS, l); }
-              function nextInvoiceNumber() { return 'INV-' + (101 + loadBills().length); }
+              function loadTrash() { return loadJson(K_TRASH, []); }
+              function saveTrashList(l) { saveJson(K_TRASH, l); }
+              function nextInvoiceNumber() { return 'TKN-' + (101 + loadBills().length); }
               function onPayModeChange() { document.getElementById('split-row').style.display = document.getElementById('pay-mode').value === 'split' ? 'grid' : 'none'; }
               function startNewBill(keepTab = true) {
                 editingBillId = null; currentItems = [];
@@ -582,36 +616,36 @@ jobs:
                 onPayModeChange(); renderItems(); renderMenu(); renderHeldBills();
                 if (!keepTab) switchTab('billing');
               }
+              function duplicateLastBill() {
+                const last = loadBills()[0]; if (!last) return showToast('Koi purana bill nahi hai');
+                startNewBill(true); currentItems = (last.items || []).map(x => ({ ...x }));
+                document.getElementById('cust-name').value = last.customerName || ''; document.getElementById('cust-phone').value = last.customerPhone || '';
+                renderItems(); showToast('Last bill copied');
+              }
               function holdCurrentBill() {
                 if (!currentItems.length) return showToast('Hold ke liye item add karo');
-                const held = loadJson(K_HELD, []);
-                held.unshift(collectBillData());
-                saveJson(K_HELD, held.slice(0, 10));
-                startNewBill(true); showToast('Bill held! Wapas upar chip se khol sakte ho.');
+                const held = loadJson(K_HELD, []); held.unshift(collectBillData()); saveJson(K_HELD, held.slice(0, 10));
+                startNewBill(true); showToast('Bill held');
               }
               function renderHeldBills() {
                 const held = loadJson(K_HELD, []);
                 document.getElementById('held-bills-bar').innerHTML = held.map((h, i) => `<button class="btn-sm btn-warn" onclick="resumeHeld(${i})">Resume ${esc(h.customerName||'Held')} ₹${Number(h.grandTotal||0).toFixed(0)}</button>`).join('');
               }
               function resumeHeld(i) {
-                const held = loadJson(K_HELD, []); const b = held[i]; if (!b) return;
-                held.splice(i, 1); saveJson(K_HELD, held);
-                currentItems = b.items || []; document.getElementById('cust-name').value = b.customerName || '';
-                document.getElementById('cust-phone').value = b.customerPhone || ''; renderItems(); renderHeldBills(); showToast('Held bill resumed');
+                const held = loadJson(K_HELD, []); const b = held[i]; if (!b) return; held.splice(i, 1); saveJson(K_HELD, held);
+                currentItems = b.items || []; document.getElementById('cust-name').value = b.customerName || ''; document.getElementById('cust-phone').value = b.customerPhone || '';
+                renderItems(); renderHeldBills();
               }
               function addItem() {
-                const name = document.getElementById('item-name').value.trim();
-                const qty = parseFloat(document.getElementById('item-qty').value) || 0;
-                const rate = parseFloat(document.getElementById('item-rate').value) || 0;
+                const name = document.getElementById('item-name').value.trim(); const qty = parseFloat(document.getElementById('item-qty').value) || 0; const rate = parseFloat(document.getElementById('item-rate').value) || 0;
                 if (!name || qty <= 0) return showToast('Item name & qty daalo');
-                currentItems.push({ name, qty, rate });
-                document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = '';
-                renderItems();
+                pushUndo('Added ' + name); currentItems.push({ name, qty, rate });
+                document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = ''; renderItems();
               }
-              function removeItem(i) { currentItems.splice(i, 1); renderItems(); }
+              function removeItem(i) { pushUndo('Removed item'); currentItems.splice(i, 1); renderItems(); }
               function quickDisc(amt) { document.getElementById('inv-discount').value = amt; renderTotals(); }
               function quickDiscPct(p) { const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0); document.getElementById('inv-discount').value = ((sub * p) / 100).toFixed(2); renderTotals(); }
-              function applyRoundOff() { const t = getTotals(); const diff = t.grand - Math.floor(t.grand); if (diff > 0) { document.getElementById('inv-discount').value = (t.disc + diff).toFixed(2); renderTotals(); showToast('Rounded off'); } }
+              function applyRoundOff() { const t = getTotals(); const diff = t.grand - Math.floor(t.grand); if (diff > 0) { document.getElementById('inv-discount').value = (t.disc + diff).toFixed(2); renderTotals(); } }
               function getTotals() {
                 const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0);
                 const disc = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0);
@@ -625,10 +659,8 @@ jobs:
               }
               function renderTotals() {
                 const t = getTotals();
-                document.getElementById('sum-sub').textContent = t.sub.toFixed(2);
-                document.getElementById('sum-disc').textContent = t.disc.toFixed(2);
-                document.getElementById('sum-gst').textContent = t.gst.toFixed(2);
-                document.getElementById('sum-grand').textContent = t.grand.toFixed(2);
+                document.getElementById('sum-sub').textContent = t.sub.toFixed(2); document.getElementById('sum-disc').textContent = t.disc.toFixed(2);
+                document.getElementById('sum-gst').textContent = t.gst.toFixed(2); document.getElementById('sum-grand').textContent = t.grand.toFixed(2);
               }
               function collectBillData() {
                 const t = getTotals(); const status = document.getElementById('inv-status').value || 'Paid';
@@ -650,76 +682,85 @@ jobs:
               }
               function saveBill() {
                 if (!currentItems.length) return showToast('Kam se kam ek item add karo');
-                const bill = collectBillData(); const bills = loadBills();
-                const idx = bills.findIndex(b => b.id === bill.id);
+                const bill = collectBillData();
+                const limit = Number(loadMeta().creditLimit || 5000);
+                if (bill.status === 'Pending' && bill.grandTotal > limit) showToast(`Warning: Credit limit ₹${limit} cross!`);
+                const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id);
                 if (idx >= 0) bills[idx] = bill; else { bills.unshift(bill); deductStockForBill(bill.items); }
                 saveBillsList(bills); editingBillId = bill.id;
                 document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo;
-                refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo + ' (Stock updated)');
+                refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo);
               }
-              function editBill(id) {
-                const b = loadBills().find(x => x.id === id); if (!b) return;
-                editingBillId = b.id; currentItems = b.items.map(x => ({ ...x }));
-                document.getElementById('editing-badge').textContent = 'Editing: ' + b.invNo;
-                document.getElementById('inv-no').value = b.invNo; document.getElementById('inv-date').value = b.date;
-                document.getElementById('cust-name').value = b.customerName; document.getElementById('cust-phone').value = b.customerPhone || '';
-                document.getElementById('inv-status').value = b.status || 'Paid'; document.getElementById('pay-mode').value = b.paymentMode || 'cash';
-                document.getElementById('inv-discount').value = b.discount || 0; document.getElementById('inv-gst').value = String(b.gstPct ?? 0);
-                onPayModeChange(); renderItems(); switchTab('billing');
+              function deleteBill(id) {
+                const bills = loadBills(); const target = bills.find(b => b.id === id); if (!target) return;
+                const trash = loadTrash(); trash.unshift({ ...target, deletedAt: new Date().toISOString().slice(0, 10) });
+                saveTrashList(trash.slice(0, 100));
+                saveBillsList(bills.filter(b => b.id !== id));
+                renderHistory(); showToast('Moved to Recycle Bin');
               }
+              function restoreBill(id) {
+                const trash = loadTrash(); const target = trash.find(b => b.id === id); if (!target) return;
+                saveTrashList(trash.filter(b => b.id !== id));
+                const bills = loadBills(); bills.unshift(target); saveBillsList(bills);
+                renderHistory(); showToast('Bill restored!');
+              }
+              function permDeleteBill(id) { saveTrashList(loadTrash().filter(b => b.id !== id)); renderHistory(); showToast('Deleted forever'); }
+              function emptyTrash() { saveTrashList([]); renderHistory(); showToast('Recycle Bin emptied'); }
               function addPartialJama(id) {
                 const bills = loadBills(); const b = bills.find(x => x.id === id); if (!b) return;
                 const due = Math.max(0, Number(b.grandTotal || 0) - Number(b.paidAmount || 0));
-                const raw = prompt(`Jama amount daalo (Baaki ₹${due.toFixed(0)}):`, String(due.toFixed(0)));
-                const amt = parseFloat(raw); if (!Number.isFinite(amt) || amt <= 0) return;
+                const amt = parseFloat(prompt(`Jama amount (Baaki ₹${due.toFixed(0)}):`, String(due.toFixed(0))));
+                if (!Number.isFinite(amt) || amt <= 0) return;
                 b.paidAmount = Math.min(Number(b.grandTotal || 0), Number(b.paidAmount || 0) + amt);
                 if (b.paidAmount >= Number(b.grandTotal || 0)) b.status = 'Paid';
-                saveBillsList(bills); renderHistory(); showToast('Jama updated: ₹' + amt);
+                saveBillsList(bills); renderHistory();
               }
               function whatsappReminder(id) {
                 const b = loadBills().find(x => x.id === id); if (!b) return;
                 const due = Math.max(0, Number(b.grandTotal || 0) - Number(b.paidAmount || 0));
                 const phone = (b.customerPhone || '').replace(/[^0-9]/g, '');
-                const txt = `Namaste ${b.customerName}, aapka bill ${b.invNo} ka baaki payment ₹${due.toFixed(0)} pending hai. Kripya jaldi jama kar dein. Dhanyawad - ${loadShop().name}`;
+                const txt = `Namaste ${b.customerName}, bill ${b.invNo} ka baaki ₹${due.toFixed(0)} pending hai. - ${loadShop().name}`;
                 if (phone) window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(txt)}`, '_blank');
                 else copyTextSafe(txt, 'Reminder');
               }
-              function deleteBill(id) { saveBillsList(loadBills().filter(b => b.id !== id)); renderHistory(); }
               function refreshCustomerDatalist() { const names = [...new Set(loadBills().map(b => b.customerName).filter(Boolean))]; document.getElementById('cust-datalist').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join(''); }
               function autofillCustomer() { const n = document.getElementById('cust-name').value.trim().toLowerCase(); const m = loadBills().find(b => (b.customerName || '').toLowerCase() === n && b.customerPhone); if (m && !document.getElementById('cust-phone').value) document.getElementById('cust-phone').value = m.customerPhone; }
               function renderHistory() {
+                refreshBackupBadge();
                 const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
                 const st = document.getElementById('history-status').value || 'all';
-                const today = new Date().toISOString().slice(0, 10);
                 const all = loadBills();
-                let tCash = 0, tUpi = 0;
-                for (const b of all) {
-                  if (b.date === today) {
-                    if (b.paymentMode === 'qr') tUpi += Number(b.grandTotal || 0);
-                    else if (b.paymentMode === 'split') { tCash += Number(b.splitCash || 0); tUpi += Number(b.splitUpi || 0); }
-                    else if (b.status === 'Paid') tCash += Number(b.grandTotal || 0);
-                  }
-                }
+                const stock = loadStock();
+                const marginMap = new Map(stock.map(s => [s.name.toLowerCase(), Math.max(0, Number(s.sell||0) - Number(s.cost||0))]));
+                let profit = 0;
+                for (const b of all) for (const it of (b.items || [])) profit += (marginMap.get(String(it.name).toLowerCase()) || 0) * Number(it.qty || 0);
                 const filtered = all.filter(b => (st === 'all' || (b.status || 'Paid') === st) && (!q || (b.invNo||'').toLowerCase().includes(q) || (b.customerName||'').toLowerCase().includes(q) || (b.customerPhone||'').toLowerCase().includes(q)));
                 const rev = filtered.reduce((s,b) => s + Number(b.grandTotal||0), 0);
                 const due = filtered.reduce((s,b) => s + Math.max(0, Number(b.grandTotal||0) - Number(b.paidAmount || (b.status==='Paid'?b.grandTotal:0))), 0);
                 document.getElementById('st-count').textContent = String(filtered.length);
                 document.getElementById('st-rev').textContent = '₹' + rev.toFixed(0);
                 document.getElementById('st-due').textContent = '₹' + due.toFixed(0);
-                document.getElementById('st-today').textContent = `₹${tCash.toFixed(0)} / ₹${tUpi.toFixed(0)}`;
+                document.getElementById('st-profit').textContent = '₹' + profit.toFixed(0);
                 document.getElementById('bills-body').innerHTML = filtered.map(b => {
                   const paid = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0));
                   const rem = Math.max(0, Number(b.grandTotal||0) - paid);
                   const isDue = rem > 0;
-                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${isDue?'Due ₹'+rem.toFixed(0):'Paid'}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button>${isDue?`<button class="btn-sm btn-success" onclick="addPartialJama('${b.id}')">Jama</button><button class="btn-sm btn-warn" onclick="whatsappReminder('${b.id}')">WA</button>`:''}<button class="btn-sm" onclick="editBill('${b.id}')">Edit</button><button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Del</button></td></tr>`;
+                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${isDue?'Due ₹'+rem.toFixed(0):'Paid'}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button>${isDue?`<button class="btn-sm btn-success" onclick="addPartialJama('${b.id}')">Jama</button><button class="btn-sm btn-warn" onclick="whatsappReminder('${b.id}')">WA</button>`:''}<button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Bin</button></td></tr>`;
                 }).join('') || '<tr><td colspan="4">No bills</td></tr>';
+                const trash = loadTrash();
+                document.getElementById('trash-body').innerHTML = trash.map(b => `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">Del ${esc(b.deletedAt||'')}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-success" onclick="restoreBill('${b.id}')">Restore</button><button class="btn-sm btn-danger" onclick="permDeleteBill('${b.id}')">Del</button></td></tr>`).join('') || '<tr><td colspan="4">Recycle Bin empty</td></tr>';
               }
               function copyDayEndReport() {
                 const today = new Date().toISOString().slice(0, 10);
                 const bills = loadBills().filter(b => b.date === today);
                 const rev = bills.reduce((s,b) => s + Number(b.grandTotal||0), 0);
-                const due = bills.reduce((s,b) => s + Math.max(0, Number(b.grandTotal||0) - Number(b.paidAmount || (b.status==='Paid'?b.grandTotal:0))), 0);
-                copyTextSafe(`${loadShop().name} — Day-End Z-Report (${today})\nTotal Bills: ${bills.length}\nTotal Sale: ₹${rev.toFixed(2)}\nPending Udhaar: ₹${due.toFixed(2)}`, 'Z-Report');
+                copyTextSafe(`${loadShop().name} Z-Report (${today})\nBills: ${bills.length}\nTotal: ₹${rev.toFixed(2)}`, 'Z-Report');
+              }
+              function copyCustomerStatement() {
+                const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
+                const list = loadBills().filter(b => !q || (b.customerName||'').toLowerCase().includes(q));
+                const total = list.reduce((s,b) => s + Number(b.grandTotal||0), 0);
+                copyTextSafe(`Ledger (${q||'All'}): ${list.length} bills, Total ₹${total.toFixed(2)}\n` + list.map(b => `${b.date} ${b.invNo} ₹${Number(b.grandTotal).toFixed(0)} (${b.status})`).join('\n'), 'Ledger');
               }
 
               function buildUpiUri(bill, shop) {
@@ -735,33 +776,51 @@ jobs:
               function buildInvoiceHtml(bill) {
                 const shop = loadShop(); const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split');
                 const upiUri = isQr ? buildUpiUri(bill, shop) : ''; const qrSrc = upiUri ? renderQrDataUrl(upiUri) : '';
-                const qrBlock = isQr && upiUri ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" style="width:105px;height:105px;border:1px solid #cbd5e1;border-radius:6px;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>` : `<div class="qr-box" style="font-size:12px;">Mode: <strong>${esc(bill.paymentMode||'Cash')}</strong></div>`;
-                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;"><div><div style="font-size:17px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:10px 12px;"><div style="font-size:12px;margin-bottom:6px;"><strong>${esc(bill.customerName)}</strong> ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status)}</strong></div><table style="color:#0f172a;"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:8px 0 0;font-size:11px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
+                const qrBlock = isQr && upiUri ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" style="width:108px;height:108px;border:1px solid #cbd5e1;border-radius:6px;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>` : `<div class="qr-box" style="font-size:12px;">Mode: <strong>${esc(bill.paymentMode||'Cash')}</strong></div>`;
+                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;"><div><div style="font-size:18px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:12px 14px;"><div style="font-size:12px;margin-bottom:6px;"><strong>${esc(bill.customerName)}</strong> ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status)}</strong></div><table style="color:#0f172a;"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:8px 0 0;font-size:11px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
               }
-              function buildBillText(bill) {
-                const shop = loadShop();
-                return [shop.name, shop.address||'', `Invoice: ${bill.invNo} | ${bill.date} | ${bill.status}`, `Customer: ${bill.customerName}`, '----------------------------', ...bill.items.map(i=>`${i.name} x${i.qty} = ${(i.qty*i.rate).toFixed(2)}`), '----------------------------', `Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, shop.note||''].filter(Boolean).join('\n');
+              function renderBillJpgBase64(bill) {
+                const shop = loadShop(); const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split');
+                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
+                const W = 820, H = 370 + bill.items.length * 42 + (upiUri ? 205 : 0);
+                const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0,0,W,H); ctx.fillStyle = '#fff'; ctx.fillRect(24,24,W-48,H-48);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(24,24,W-48,108);
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(shop.name || 'SAI Billing', 48, 70);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '18px sans-serif'; ctx.fillText(shop.address || '', 48, 104);
+                ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(bill.invNo || '', W-48, 70);
+                ctx.fillStyle = '#f8fafc'; ctx.font = '17px sans-serif'; ctx.fillText(bill.date || '', W-48, 104); ctx.textAlign = 'left';
+                let y = 166; ctx.fillStyle = '#0f172a'; ctx.font = '20px sans-serif';
+                ctx.fillText(`Customer: ${bill.customerName} ${bill.customerPhone?'('+bill.customerPhone+')':''}`, 48, y);
+                ctx.fillText(`Status: ${bill.status}  |  Mode: ${bill.paymentMode || 'cash'}`, 48, y + 32);
+                y += 64; ctx.fillStyle = '#f1f5f9'; ctx.fillRect(48, y-24, W-96, 36);
+                ctx.fillStyle = '#334155'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('Item', 58, y); ctx.fillText('Qty', 470, y); ctx.fillText('Rate', 560, y); ctx.textAlign = 'right'; ctx.fillText('Amount', W-58, y); ctx.textAlign = 'left';
+                ctx.font = '19px sans-serif'; ctx.fillStyle = '#0f172a';
+                for (const it of bill.items) {
+                  y += 40; ctx.fillText(String(it.name).slice(0,34), 58, y); ctx.fillText(String(it.qty), 470, y); ctx.fillText(Number(it.rate).toFixed(2), 560, y);
+                  ctx.textAlign = 'right'; ctx.fillText((it.qty*it.rate).toFixed(2), W-58, y); ctx.textAlign = 'left';
+                }
+                y += 44; ctx.textAlign = 'right'; ctx.font = '20px sans-serif';
+                ctx.fillText(`Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`, W-58, y);
+                ctx.fillText(`Discount: -Rs.${Number(bill.discount).toFixed(2)}`, W-58, y+30);
+                ctx.fillText(`GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`, W-58, y+60);
+                ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#15803d'; ctx.fillText(`Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, W-58, y+98); ctx.textAlign = 'left';
+                if (upiUri) {
+                  const qy = y+120; ctx.fillStyle = '#f8fafc'; ctx.fillRect(48, qy, W-96, 164); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(48, qy, W-96, 164);
+                  const imgEl = document.getElementById('preview-qr-img');
+                  if (imgEl && imgEl.complete) ctx.drawImage(imgEl, 64, qy+14, 136, 136);
+                  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('UPI QR Payment', 220, qy+52);
+                  ctx.font = '19px sans-serif'; ctx.fillText(shop.upi, 220, qy+88);
+                  ctx.font = 'bold 20px sans-serif'; ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 220, qy+126);
+                  y = qy + 186;
+                } else y += 132;
+                ctx.fillStyle = '#475569'; ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(shop.note || 'Thank you!', W/2, y); ctx.textAlign = 'left';
+                return canvas.toDataURL('image/jpeg', 0.95).split(',')[1] || '';
               }
-              function confirmVoiceReceived() {
-                if (!activePreviewBill) return;
-                const amt = Number(activePreviewBill.grandTotal || 0).toFixed(0);
-                const ok = speakLoud(`Payment of ${amt} rupees received. Thank you!`);
-                showToast(ok ? ('Voice: ₹' + amt + ' received') : 'Voice ready ho raha hai, dubara tap karein');
-              }
-              function setPreviewMode(mode) {
-                if (!activePreviewBill) return;
-                activePreviewBill.paymentMode = mode;
-                ['cash','qr','split'].forEach(m => document.getElementById('chip-' + m).classList.toggle('active', mode === m));
-                const html = buildInvoiceHtml(activePreviewBill);
-                document.getElementById('preview-content').innerHTML = html;
-                document.getElementById('print-sheet').innerHTML = html;
-              }
-              function syncPreviewFormat() {
-                const fmt = document.getElementById('preview-format').value || 'a4';
-                document.getElementById('print-format').value = fmt;
-                if (activePreviewBill) activePreviewBill.format = fmt;
-                document.getElementById('print-sheet').className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4');
-              }
+              function buildBillText(bill) { const shop = loadShop(); return [shop.name, `Invoice: ${bill.invNo} | ${bill.date} | ${bill.status}`, `Customer: ${bill.customerName}`, ...bill.items.map(i=>`${i.name} x${i.qty} = ${(i.qty*i.rate).toFixed(2)}`), `Total: Rs.${Number(bill.grandTotal).toFixed(2)}`].join('\n'); }
+              function confirmVoiceReceived() { if (!activePreviewBill) return; const amt = Number(activePreviewBill.grandTotal || 0).toFixed(0); const ok = speakLoud(`Payment of ${amt} rupees received. Thank you!`); showToast(ok ? ('Voice: ₹' + amt) : 'Voice ready ho raha hai'); }
+              function setPreviewMode(mode) { if (!activePreviewBill) return; activePreviewBill.paymentMode = mode; ['cash','qr','split'].forEach(m => document.getElementById('chip-' + m).classList.toggle('active', mode === m)); const html = buildInvoiceHtml(activePreviewBill); document.getElementById('preview-content').innerHTML = html; document.getElementById('print-sheet').innerHTML = html; }
+              function syncPreviewFormat() { const fmt = document.getElementById('preview-format').value || 'a4'; document.getElementById('print-format').value = fmt; if (activePreviewBill) activePreviewBill.format = fmt; document.getElementById('print-sheet').className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4'); }
               function openBillPreview(bill) { activePreviewBill = { ...bill }; document.getElementById('preview-format').value = activePreviewBill.format || 'a4'; syncPreviewFormat(); setPreviewMode(activePreviewBill.paymentMode || 'cash'); document.getElementById('preview-overlay').classList.add('open'); }
               function openCurrentPreview() { if (!currentItems.length) return showToast('Pehle item add karo'); openBillPreview(collectBillData()); }
               function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (b) openBillPreview(b); }
@@ -769,38 +828,26 @@ jobs:
               function triggerWifiPrint() { if (!activePreviewBill) return; const ip = document.getElementById('wifi-ip').value.trim(); const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100; saveWifi(ip, port); try { showToast(window.AndroidWifiPrint.printRaw(ip, port, buildBillText(activePreviewBill) + '\n\n\n')); } catch { showToast('APK only'); } }
               function scanWifiPrinters() { const ip = document.getElementById('wifi-ip').value.trim() || '192.168.1.100'; try { const f = window.AndroidWifiPrint.scanSubnet(ip, 9100); if (f && f !== 'none') { document.getElementById('wifi-ip').value = f; showToast('Found: ' + f); } else showToast('Not found'); } catch {} }
               function triggerUsbPrint() { if (!activePreviewBill) return; try { showToast(window.AndroidUsbPrint.printUsb(buildBillText(activePreviewBill) + '\n\n\n')); } catch {} }
-              function shareBillJpg() {
-                if (!activePreviewBill) return;
-                const c = document.createElement('canvas'); c.width = 760; c.height = 360 + activePreviewBill.items.length * 36;
-                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px sans-serif';
-                ctx.fillText(loadShop().name + ' - ' + activePreviewBill.invNo, 30, 50); ctx.font = '18px sans-serif';
-                let y = 90; activePreviewBill.items.forEach(i => { ctx.fillText(`${i.name} x${i.qty} = Rs.${(i.qty*i.rate).toFixed(2)}`, 30, y); y += 34; });
-                ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = '#15803d'; ctx.fillText('Total: Rs.' + Number(activePreviewBill.grandTotal).toFixed(2), 30, y + 30);
-                const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1] || '';
-                try { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); } catch { copyTextSafe(buildBillText(activePreviewBill), 'Bill'); }
-              }
+              function shareBillJpg() { if (!activePreviewBill) return; const b64 = renderBillJpgBase64(activePreviewBill); try { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); } catch { copyTextSafe(buildBillText(activePreviewBill), 'Bill'); } }
               function copyPreviewText() { if (activePreviewBill) copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
               function copyTextSafe(txt, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label, txt)); else prompt(label, txt); }
 
-              function buildBackupPayload() { return JSON.stringify({ meta: loadMeta(), shop: loadShop(), menu: loadMenu(), stock: loadStock(), bills: loadBills(), savedAt: new Date().toISOString() }, null, 2); }
-              function exportBackup() { copyTextSafe(buildBackupPayload(), 'Backup JSON'); }
-              function downloadBackupFile() {
-                const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
-                const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
-                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sai-v3-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
-              }
-              function shareBackupFile() { const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup'; try { window.AndroidShare.shareTextFile(`sai-v3-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
+              function buildBackupPayload() { return JSON.stringify({ meta: loadMeta(), shop: loadShop(), menu: loadMenu(), stock: loadStock(), bills: loadBills(), trash: loadTrash(), savedAt: new Date().toISOString() }, null, 2); }
+              function exportBackup() { markBackupDone(); copyTextSafe(buildBackupPayload(), 'Backup JSON'); }
+              function downloadBackupFile() { markBackupDone(); const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup'; const blob = new Blob([buildBackupPayload()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sai-v31-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
+              function shareBackupFile() { markBackupDone(); const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup'; try { window.AndroidShare.shareTextFile(`sai-v31-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
               function importBackup() {
                 try {
                   const p = JSON.parse(document.getElementById('import-json').value);
                   if (Array.isArray(p.bills)) saveBillsList(p.bills); else if (Array.isArray(p)) saveBillsList(p);
+                  if (Array.isArray(p.trash)) saveTrashList(p.trash);
                   if (Array.isArray(p.menu)) saveMenuList(p.menu);
                   if (Array.isArray(p.stock)) saveStockList(p.stock);
                   if (p.shop) saveJson(K_SHOP, p.shop);
                   if (p.meta) saveJson(K_META, p.meta);
-                  renderHistory(); renderMenu(); renderStock(); showToast('All data restored!');
+                  renderHistory(); renderMenu(); renderStock(); showToast('Restored!');
                 } catch { showToast('Invalid JSON'); }
               }
 
@@ -809,9 +856,9 @@ jobs:
 
               (function init() {
                 const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note;
-                const m = loadMeta(); document.getElementById('backup-phone').value = m.phone || ''; document.getElementById('backup-email').value = m.email || '';
+                const m = loadMeta(); document.getElementById('backup-phone').value = m.phone || ''; document.getElementById('backup-email').value = m.email || ''; document.getElementById('credit-limit').value = m.creditLimit || 5000;
                 const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port;
-                startNewBill(true); refreshCustomerDatalist(); calcEmi(); renderStock();
+                startNewBill(true); refreshCustomerDatalist(); calcEmi(); renderStock(); refreshBackupBadge();
               })();
             </script>
           </body>
@@ -851,8 +898,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 7
-              versionName "3.0"
+              versionCode 8
+              versionName "3.1"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -993,10 +1040,8 @@ jobs:
                           try {
                               val e = tts
                               if (e != null && ttsReady) {
-                                  e.setSpeechRate(0.92f)
-                                  e.setPitch(1.05f)
-                                  val params = Bundle()
-                                  params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+                                  e.setSpeechRate(0.92f); e.setPitch(1.05f)
+                                  val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
                                   e.speak(msg, TextToSpeech.QUEUE_FLUSH, params, "sai_pay")
                               }
                           } catch (_: Exception) {}
@@ -1191,7 +1236,7 @@ jobs:
           min_x, min_y, max_x, max_y = w, h, 0, 0
           for y in range(h):
               for x in range(w):
-                  if diff(px[x, y], bg) > 42:
+                  if diff(px[x, y], bg) > 36:
                       min_x, min_y = min(min_x, x), min(min_y, y)
                       max_x, max_y = max(max_x, x), max(max_y, y)
           cropped = src.crop((min_x, min_y, max_x + 1, max_y + 1)) if (max_x > min_x and max_y > min_y) else src
@@ -1203,6 +1248,13 @@ jobs:
               r = sq.resize((sz, sz), Image.Resampling.LANCZOS)
               r.save(f"{out_dir}/ic_launcher.png", "PNG")
               r.save(f"{out_dir}/ic_launcher_round.png", "PNG")
+              r.save(f"{out_dir}/ic_launcher_foreground.png", "PNG")
+              Image.new("RGB", (sz, sz), r.getpixel((0, 0))).save(f"{out_dir}/ic_launcher_background.png", "PNG")
+          ad_dir = "android_build/app/src/main/res/mipmap-anydpi-v26"
+          os.makedirs(ad_dir, exist_ok=True)
+          for fname in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(f"{ad_dir}/{fname}", "w") as f:
+                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@mipmap/ic_launcher_background"/>\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
           PYEOF
           elif python3 -c "from PIL import Image, ImageDraw" >/dev/null 2>&1; then
             python3 - << 'PYEOF'
@@ -1211,10 +1263,10 @@ jobs:
           for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
               out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
               os.makedirs(out_dir, exist_ok=True)
-              img = Image.new("RGB", (sz, sz), "#0c1d3a")
+              img = Image.new("RGB", (sz, sz), "#050914")
               draw = ImageDraw.Draw(img)
-              pad = max(4, sz // 6)
-              draw.rounded_rectangle([pad, pad, sz - pad, sz - pad], radius=max(6, sz // 5), fill="#00e5ff")
+              draw.rectangle([0, 0, sz, sz], fill="#00e5ff")
+              draw.rounded_rectangle([sz//6, sz//6, sz - sz//6, sz - sz//6], radius=max(6, sz//6), fill="#050914")
               img.save(f"{out_dir}/ic_launcher.png", "PNG")
               img.save(f"{out_dir}/ic_launcher_round.png", "PNG")
           PYEOF
