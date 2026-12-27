@@ -52,14 +52,14 @@ jobs:
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Future Calculator v3.2</title>
+            <title>Future Calculator v3.3</title>
             <style>
               :root {
                 --bg: #050914; --card: rgba(15, 25, 48, 0.94); --card-2: #081122; --text: #f8fafc;
                 --muted: #94a3b8; --accent: #00e5ff; --accent-2: #10b981; --warn: #f59e0b; --danger: #ef4444; --border: rgba(56, 189, 248, 0.24);
               }
               * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); padding-bottom: 54px; }
+              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); padding-bottom: 58px; }
               header {
                 position: sticky; top: 0; z-index: 10; background: rgba(5, 9, 20, 0.95); backdrop-filter: blur(10px);
                 border-bottom: 1px solid var(--border); padding: 11px 14px;
@@ -118,6 +118,8 @@ jobs:
               .pill.due { background: rgba(245,158,11,0.18); color: #fcd34d; }
               .pill.low { background: rgba(239,68,68,0.22); color: #fca5a5; }
               .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+              .combo-bar { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.25); font-size: 12px; }
+              .combo-bar.show { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
               .emi-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; margin-top: 12px; }
               .emi-stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
               .emi-stat .val { font-size: 19px; font-weight: 800; color: var(--accent); margin-top: 4px; }
@@ -144,7 +146,7 @@ jobs:
           <body>
             <header>
               <div class="brand-wrap">
-                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.2</span></div>
+                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.3</span></div>
                 <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
@@ -187,8 +189,12 @@ jobs:
                       <button class="btn-sm" onclick="clearAllMenu()">Clear Menu</button>
                     </div>
                   </div>
-                  <div id="voice-status" style="font-size:11px;color:#c4b5fd;margin-top:4px;">Tip: "2 chai 1 samosa cash" ya "2 chai udhaar" bolein.</div>
+                  <div id="voice-status" style="font-size:11px;color:#c4b5fd;margin-top:4px;">Tip: "2 chai biscuit cash" ya "2 chai udhaar" bolein.</div>
                   <div id="menu-grid" class="menu-grid"></div>
+                  <div id="combo-bar" class="combo-bar">
+                    <span id="combo-text">Smart Combo</span>
+                    <div id="combo-chips" class="chip-row" style="margin-top:0;"></div>
+                  </div>
                   <div class="row" style="margin-top:10px;">
                     <div><label>Menu Item Name</label><input id="menu-name" placeholder="e.g. Chai / Coffee" /></div>
                     <div><label>Rate (₹)</label><input id="menu-rate" type="number" min="0" step="any" placeholder="20" /></div>
@@ -362,7 +368,7 @@ jobs:
                   </div>
                   <div class="actions-bar">
                     <button class="btn-success" onclick="saveStockItem()">Save Stock Item</button>
-                    <button class="btn-warn" onclick="copyReorderList()">Reorder List (WA)</button>
+                    <button class="btn-warn" onclick="copyReorderList()">Reorder List (Share)</button>
                     <button class="btn-primary" onclick="loadSampleStock()">Demo Data</button>
                   </div>
                 </div>
@@ -419,7 +425,7 @@ jobs:
             <div id="toast" class="toast"></div>
 
             <script>
-              const K_BILLS = 'sai_v32_bills', K_TRASH = 'sai_v32_trash', K_SHOP = 'sai_v32_shop', K_WIFI = 'sai_v32_wifi', K_MENU = 'sai_v32_menu', K_STOCK = 'sai_v32_stock', K_HELD = 'sai_v32_held', K_META = 'sai_v32_meta';
+              const K_BILLS = 'sai_v33_bills', K_TRASH = 'sai_v33_trash', K_SHOP = 'sai_v33_shop', K_WIFI = 'sai_v33_wifi', K_MENU = 'sai_v33_menu', K_STOCK = 'sai_v33_stock', K_HELD = 'sai_v33_held', K_META = 'sai_v33_meta';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null, lastSnapshot = null, undoTimer = null;
 
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
@@ -460,6 +466,18 @@ jobs:
                 document.getElementById('menu-grid').innerHTML = m.length
                   ? m.map((x, i) => `<div class="menu-tile"><button class="menu-del" onclick="deleteMenuItem(${i})">×</button><button class="menu-click" onclick="addMenuItemToBill('${esc(x.name)}', ${Number(x.rate)})"><div class="m-name">${esc(x.name)}</div><div class="m-rate">₹${Number(x.rate).toFixed(0)}</div></button></div>`).join('')
                   : '<div style="font-size:12px;color:#94a3b8;">No quick menu items.</div>';
+                renderComboBar();
+              }
+              function renderComboBar() {
+                const hasChai = currentItems.some(x => x.name.toLowerCase().includes('chai'));
+                const menu = loadMenu();
+                const bar = document.getElementById('combo-bar');
+                if (!hasChai) { bar.classList.remove('show'); return; }
+                const sug = menu.filter(m => /samosa|biscuit|bun|pakora/i.test(m.name)).slice(0, 3);
+                if (!sug.length) { bar.classList.remove('show'); return; }
+                document.getElementById('combo-text').textContent = 'Combo Suggestion:';
+                document.getElementById('combo-chips').innerHTML = sug.map(s => `<button class="btn-sm btn-primary" onclick="addMenuItemToBill('${esc(s.name)}', ${Number(s.rate)})">+ ${esc(s.name)} ₹${Number(s.rate).toFixed(0)}</button>`).join('');
+                bar.classList.add('show');
               }
               function addMenuItemToBill(name, rate) { pushUndo('+1 ' + name); const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate)); if (ex) ex.qty += 1; else currentItems.push({ name, qty: 1, rate: Number(rate) }); renderItems(); }
 
@@ -467,25 +485,26 @@ jobs:
                 let ok = false;
                 try { if (window.AndroidVoice && window.AndroidVoice.speak) ok = window.AndroidVoice.speak(text) === 'ok'; } catch {}
                 if (!ok && 'speechSynthesis' in window) {
-                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'hi-IN'; u.rate = 0.95; u.pitch = 1.0; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
+                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'hi-IN'; u.rate = 0.95; u.pitch = 1.08; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
                 }
                 return ok;
               }
               function startVoiceOrder() {
-                document.getElementById('voice-status').textContent = 'Sun raha hoon... boliye (e.g. "2 chai 1 samosa cash")';
+                document.getElementById('voice-status').textContent = 'Sun raha hoon... boliye (e.g. "2 chai biscuit cash")';
                 try { if (window.AndroidVoice && window.AndroidVoice.listen) { window.AndroidVoice.listen(); return; } } catch {}
                 showToast('Voice mic APK ke andar kaam karta hai');
               }
               window.onVoiceOrderResult = function(transcript) {
-                const txt = String(transcript || '').trim(); if (!txt) return;
+                const txt = String(transcript || '').trim();
+                if (!txt) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi.'; return; }
                 document.getElementById('voice-status').textContent = 'Sunaa: "' + txt + '"';
                 pushUndo('Voice order');
                 const lower = txt.toLowerCase(); const menu = loadMenu(); let added = 0;
-                const wordsMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5 };
+                const wordsMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5, chhe:6, six:6 };
                 for (const item of menu) {
                   const nm = item.name.toLowerCase();
                   if (lower.includes(nm)) {
-                    const m = lower.match(new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+                    const m = lower.match(new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five|chhe|six)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
                     const qty = m ? (parseInt(m[1], 10) || wordsMap[m[1]] || 1) : 1;
                     const ex = currentItems.find(x => x.name.toLowerCase() === nm);
                     if (ex) ex.qty += qty; else currentItems.push({ name: item.name, qty, rate: Number(item.rate) });
@@ -494,8 +513,11 @@ jobs:
                 }
                 if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('pending')) document.getElementById('inv-status').value = 'Pending';
                 else if (lower.includes('paid')) document.getElementById('inv-status').value = 'Paid';
-                renderItems();
-                if (added > 0) speakLoud(`Total ${getTotals().grand.toFixed(0)} rupaye`);
+                if (lower.includes('qr') || lower.includes('upi') || lower.includes('online')) document.getElementById('pay-mode').value = 'qr';
+                else if (lower.includes('cash')) document.getElementById('pay-mode').value = 'cash';
+                onPayModeChange(); renderItems();
+                if (added > 0) { showToast(`Added ${added} item(s)`); speakLoud(`Total ${getTotals().grand.toFixed(0)} rupaye`); }
+                else showToast('Menu item match nahi hua: ' + txt);
               };
 
               function loadStock() { return loadJson(K_STOCK, []); }
@@ -573,7 +595,7 @@ jobs:
               function quickDiscPct(p) { const sub = currentItems.reduce((s,it)=>s+it.qty*it.rate,0); document.getElementById('inv-discount').value = ((sub*p)/100).toFixed(2); renderTotals(); }
               function applyRoundOff() { const t = getTotals(); const diff = t.grand - Math.floor(t.grand); if (diff>0) { document.getElementById('inv-discount').value = (t.disc+diff).toFixed(2); renderTotals(); } }
               function getTotals() { const sub = currentItems.reduce((s,it)=>s+it.qty*it.rate,0); const disc = Math.max(0,parseFloat(document.getElementById('inv-discount').value)||0); const gstPct = parseFloat(document.getElementById('inv-gst').value)||0; const gst = (Math.max(0,sub-disc)*gstPct)/100; return {sub,disc,gstPct,gst,grand:Math.max(0,sub-disc)+gst}; }
-              function renderItems() { document.getElementById('items-body').innerHTML = currentItems.map((it,i)=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty*it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join(''); renderTotals(); }
+              function renderItems() { document.getElementById('items-body').innerHTML = currentItems.map((it,i)=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty*it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join(''); renderTotals(); renderComboBar(); }
               function renderTotals() { const t = getTotals(); document.getElementById('sum-sub').textContent = t.sub.toFixed(2); document.getElementById('sum-disc').textContent = t.disc.toFixed(2); document.getElementById('sum-gst').textContent = t.gst.toFixed(2); document.getElementById('sum-grand').textContent = t.grand.toFixed(2); }
               function collectBillData() {
                 const t = getTotals(); const status = document.getElementById('inv-status').value || 'Paid';
@@ -585,7 +607,10 @@ jobs:
               }
               function saveBill() {
                 if (!currentItems.length) return showToast('Add item first');
-                const bill = collectBillData(); const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id);
+                const bill = collectBillData();
+                const limit = Number(loadMeta().creditLimit || 5000);
+                if (bill.status === 'Pending' && bill.grandTotal > limit) showToast(`Warning: Credit limit ₹${limit} cross!`);
+                const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id);
                 if (idx >= 0) bills[idx] = bill; else { bills.unshift(bill); deductStockForBill(bill.items); }
                 saveBillsList(bills); editingBillId = bill.id; document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo;
                 refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo);
@@ -719,8 +744,8 @@ jobs:
 
               function buildBackupPayload() { return JSON.stringify({ meta: loadMeta(), shop: loadShop(), menu: loadMenu(), stock: loadStock(), bills: loadBills(), trash: loadTrash(), savedAt: new Date().toISOString() }, null, 2); }
               function exportBackup() { shareTextSafe(buildBackupPayload()); }
-              function downloadBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; const blob = new Blob([buildBackupPayload()],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`sai-v32-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
-              function shareBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; try { window.AndroidShare.shareTextFile(`sai-v32-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
+              function downloadBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; const blob = new Blob([buildBackupPayload()],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`sai-v33-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
+              function shareBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; try { window.AndroidShare.shareTextFile(`sai-v33-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display==='none'?'block':'none'; }
               function importBackup() { try { const p = JSON.parse(document.getElementById('import-json').value); if (Array.isArray(p.bills)) saveBillsList(p.bills); else if (Array.isArray(p)) saveBillsList(p); if (Array.isArray(p.trash)) saveTrashList(p.trash); if (Array.isArray(p.menu)) saveMenuList(p.menu); if (Array.isArray(p.stock)) saveStockList(p.stock); if (p.shop) saveJson(K_SHOP,p.shop); if (p.meta) saveJson(K_META,p.meta); renderHistory(); renderMenu(); renderStock(); showToast('Restored'); } catch { showToast('Invalid JSON'); } }
 
@@ -771,8 +796,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 9
-              versionName "3.2"
+              versionCode 10
+              versionName "3.3"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -879,6 +904,7 @@ jobs:
           import com.google.zxing.BarcodeFormat
           import com.google.zxing.EncodeHintType
           import com.google.zxing.qrcode.QRCodeWriter
+          import org.json.JSONObject
           import java.io.ByteArrayOutputStream
           import java.io.File
           import java.io.FileOutputStream
@@ -915,7 +941,18 @@ jobs:
                           try {
                               val e = tts
                               if (e != null && ttsReady) {
-                                  e.setSpeechRate(0.95f); e.setPitch(1.0f)
+                                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                      val voices = e.voices
+                                      val chosen = voices?.firstOrNull { v ->
+                                          val loc = v.locale.toString().lowercase()
+                                          (loc.contains("hi") || loc.contains("en_in")) && v.name.lowercase().contains("female")
+                                      } ?: voices?.firstOrNull { v ->
+                                          val loc = v.locale.toString().lowercase()
+                                          loc.contains("hi") || loc.contains("en_in")
+                                      }
+                                      if (chosen != null) e.voice = chosen
+                                  }
+                                  e.setSpeechRate(0.95f); e.setPitch(1.08f)
                                   val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
                                   e.speak(msg, TextToSpeech.QUEUE_FLUSH, params, "sai_pay")
                               }
@@ -941,7 +978,7 @@ jobs:
                       val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                           putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                           putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
-                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Order bolein: e.g. 2 chai 1 samosa cash")
+                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Order bolein: e.g. 2 chai biscuit cash")
                       }
                       startActivityForResult(intent, REQ_VOICE)
                   } catch (_: Exception) {}
@@ -957,8 +994,9 @@ jobs:
                   super.onActivityResult(requestCode, resultCode, data)
                   if (requestCode == REQ_VOICE && resultCode == Activity.RESULT_OK && data != null) {
                       val list = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                      val spoken = (list?.firstOrNull() ?: "").replace("'", "\\'")
-                      webView.post { webView.evaluateJavascript("window.onVoiceOrderResult('$spoken')", null) }
+                      val spoken = list?.firstOrNull() ?: ""
+                      val jsArg = JSONObject.quote(spoken)
+                      webView.post { webView.evaluateJavascript("window.onVoiceOrderResult($jsArg)", null) }
                   }
               }
 
@@ -1121,17 +1159,11 @@ jobs:
           from PIL import Image
           import os
           src = Image.open(os.environ["ICON_SRC"]).convert("RGB")
-          w, h = src.size; px = src.load(); bg = px[0, 0]
-          def diff(a, b): return abs(a[0]-b[0]) + abs(a[1]-b[1]) + abs(a[2]-b[2])
-          min_x, min_y, max_x, max_y = w, h, 0, 0
-          for y in range(h):
-              for x in range(w):
-                  if diff(px[x, y], bg) > 36:
-                      min_x, min_y = min(min_x, x), min(min_y, y)
-                      max_x, max_y = max(max_x, x), max(max_y, y)
-          cropped = src.crop((min_x, min_y, max_x + 1, max_y + 1)) if (max_x > min_x and max_y > min_y) else src
-          side = min(cropped.size); left = (cropped.width - side) // 2; top = (cropped.height - side) // 2
-          sq = cropped.crop((left, top, left + side, top + side))
+          w, h = src.size
+          side = min(w, h)
+          left = (w - side) // 2
+          top = (h - side) // 2
+          sq = src.crop((left, top, left + side, top + side))
           for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
               out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
               os.makedirs(out_dir, exist_ok=True)
