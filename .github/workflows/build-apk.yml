@@ -52,7 +52,7 @@ jobs:
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Future Calculator v3.1</title>
+            <title>Future Calculator v3.2</title>
             <style>
               :root {
                 --bg: #050914; --card: rgba(15, 25, 48, 0.94); --card-2: #081122; --text: #f8fafc;
@@ -144,7 +144,7 @@ jobs:
           <body>
             <header>
               <div class="brand-wrap">
-                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.1</span> <span id="backup-badge" class="pill">Backup OK</span></div>
+                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.2</span></div>
                 <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
@@ -214,7 +214,7 @@ jobs:
                     <div><label>Payment Mode</label><select id="pay-mode" onchange="onPayModeChange()"><option value="cash">Cash (No QR)</option><option value="qr">Online QR (UPI)</option><option value="split">Split (Cash + UPI)</option></select></div>
                   </div>
                   <div id="split-row" class="row" style="margin-top:8px;display:none;">
-                    <div><label>Cash Paid (₹)</label><input id="split-cash" type="number" min="0" step="any" value="0" /></div>
+                    <div><label>Cash / Jama Paid (₹)</label><input id="split-cash" type="number" min="0" step="any" value="0" /></div>
                     <div><label>UPI Paid (₹)</label><input id="split-upi" type="number" min="0" step="any" value="0" /></div>
                   </div>
                 </div>
@@ -295,7 +295,6 @@ jobs:
                     <div><label>Owner Mail ID (Cloud Ready)</label><input id="backup-email" placeholder="owner@gmail.com" oninput="saveBackupMeta()" /></div>
                     <div><label>Udhaar Credit Limit (₹)</label><input id="credit-limit" type="number" min="0" value="5000" oninput="saveBackupMeta()" /></div>
                   </div>
-                  <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Note: Real multi-phone OTP login & auto cloud restore ke liye Firebase/Supabase backend connect karna hoga; abhi JSON backup/restore offline safe hai.</div>
                   <div class="actions-bar">
                     <button class="btn-primary" onclick="exportBackup()">Copy JSON</button>
                     <button class="btn-success" onclick="downloadBackupFile()">Download .JSON</button>
@@ -374,13 +373,11 @@ jobs:
               </section>
             </main>
 
-            <!-- UNDO BAR -->
             <div id="undo-bar" class="undo-bar">
               <span id="undo-msg">Item added</span>
               <button class="btn-sm btn-warn" onclick="undoLastAction()">Undo</button>
             </div>
 
-            <!-- PREVIEW & PRINT OVERLAY -->
             <div id="preview-overlay" class="preview-overlay">
               <div class="preview-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
@@ -422,7 +419,7 @@ jobs:
             <div id="toast" class="toast"></div>
 
             <script>
-              const K_BILLS = 'sai_v31_bills', K_TRASH = 'sai_v31_trash', K_SHOP = 'sai_v31_shop', K_WIFI = 'sai_v31_wifi', K_MENU = 'sai_v31_menu', K_STOCK = 'sai_v31_stock', K_HELD = 'sai_v31_held', K_META = 'sai_v31_meta', K_BACKUP_AT = 'sai_v31_backup_at';
+              const K_BILLS = 'sai_v32_bills', K_TRASH = 'sai_v32_trash', K_SHOP = 'sai_v32_shop', K_WIFI = 'sai_v32_wifi', K_MENU = 'sai_v32_menu', K_STOCK = 'sai_v32_stock', K_HELD = 'sai_v32_held', K_META = 'sai_v32_meta';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null, lastSnapshot = null, undoTimer = null;
 
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
@@ -432,18 +429,10 @@ jobs:
 
               function pushUndo(msg) {
                 lastSnapshot = currentItems.map(x => ({ ...x }));
-                const bar = document.getElementById('undo-bar');
-                document.getElementById('undo-msg').textContent = msg;
-                bar.classList.add('show');
-                clearTimeout(undoTimer);
-                undoTimer = setTimeout(() => bar.classList.remove('show'), 3500);
+                const bar = document.getElementById('undo-bar'); document.getElementById('undo-msg').textContent = msg;
+                bar.classList.add('show'); clearTimeout(undoTimer); undoTimer = setTimeout(() => bar.classList.remove('show'), 3500);
               }
-              function undoLastAction() {
-                if (!lastSnapshot) return;
-                currentItems = lastSnapshot; lastSnapshot = null;
-                document.getElementById('undo-bar').classList.remove('show');
-                renderItems(); showToast('Undone');
-              }
+              function undoLastAction() { if (!lastSnapshot) return; currentItems = lastSnapshot; lastSnapshot = null; document.getElementById('undo-bar').classList.remove('show'); renderItems(); }
 
               function loadShop() { return { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!', ...loadJson(K_SHOP, {}) }; }
               function saveShop() { saveJson(K_SHOP, { name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() }); showToast('Shop setup saved'); }
@@ -451,13 +440,6 @@ jobs:
               function saveBackupMeta() { saveJson(K_META, { phone: document.getElementById('backup-phone').value.trim(), email: document.getElementById('backup-email').value.trim(), creditLimit: parseFloat(document.getElementById('credit-limit').value) || 5000 }); }
               function loadWifi() { return { ip: '192.168.1.100', port: 9100, ...loadJson(K_WIFI, {}) }; }
               function saveWifi(ip, port) { saveJson(K_WIFI, { ip, port }); }
-              function markBackupDone() { localStorage.setItem(K_BACKUP_AT, String(Date.now())); refreshBackupBadge(); }
-              function refreshBackupBadge() {
-                const last = parseInt(localStorage.getItem(K_BACKUP_AT) || '0', 10);
-                const el = document.getElementById('backup-badge');
-                if (!last || (Date.now() - last) > 3 * 86400000) { el.textContent = 'Backup Due'; el.className = 'pill due'; }
-                else { el.textContent = 'Backup OK'; el.className = 'pill paid'; }
-              }
 
               function loadMenu() {
                 const def = [{ name: 'Chai', rate: 20 }, { name: 'Coffee', rate: 50 }, { name: 'Samosa', rate: 15 }, { name: 'Biscuit', rate: 10 }];
@@ -465,34 +447,27 @@ jobs:
               }
               function saveMenuList(l) { saveJson(K_MENU, l); }
               function saveMenuItem() {
-                const name = document.getElementById('menu-name').value.trim();
-                const rate = parseFloat(document.getElementById('menu-rate').value);
+                const name = document.getElementById('menu-name').value.trim(); const rate = parseFloat(document.getElementById('menu-rate').value);
                 if (!name || !Number.isFinite(rate) || rate < 0) return showToast('Item name & rate daalo');
                 const m = loadMenu(); const idx = m.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
                 if (idx >= 0) m[idx].rate = rate; else m.push({ name, rate });
-                saveMenuList(m); document.getElementById('menu-name').value = ''; document.getElementById('menu-rate').value = '';
-                renderMenu(); showToast('Rate saved: ' + name + ' ₹' + rate);
+                saveMenuList(m); document.getElementById('menu-name').value = ''; document.getElementById('menu-rate').value = ''; renderMenu();
               }
-              function deleteMenuItem(i) { const m = loadMenu(); m.splice(i, 1); saveMenuList(m); renderMenu(); showToast('Menu item deleted'); }
-              function clearAllMenu() { saveMenuList([]); renderMenu(); showToast('Menu cleared'); }
+              function deleteMenuItem(i) { const m = loadMenu(); m.splice(i, 1); saveMenuList(m); renderMenu(); }
+              function clearAllMenu() { saveMenuList([]); renderMenu(); }
               function renderMenu() {
                 const m = loadMenu();
                 document.getElementById('menu-grid').innerHTML = m.length
                   ? m.map((x, i) => `<div class="menu-tile"><button class="menu-del" onclick="deleteMenuItem(${i})">×</button><button class="menu-click" onclick="addMenuItemToBill('${esc(x.name)}', ${Number(x.rate)})"><div class="m-name">${esc(x.name)}</div><div class="m-rate">₹${Number(x.rate).toFixed(0)}</div></button></div>`).join('')
                   : '<div style="font-size:12px;color:#94a3b8;">No quick menu items.</div>';
               }
-              function addMenuItemToBill(name, rate) {
-                pushUndo('+1 ' + name);
-                const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate));
-                if (ex) ex.qty += 1; else currentItems.push({ name, qty: 1, rate: Number(rate) });
-                renderItems(); showToast('+1 ' + name);
-              }
+              function addMenuItemToBill(name, rate) { pushUndo('+1 ' + name); const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate)); if (ex) ex.qty += 1; else currentItems.push({ name, qty: 1, rate: Number(rate) }); renderItems(); }
 
               function speakLoud(text) {
                 let ok = false;
                 try { if (window.AndroidVoice && window.AndroidVoice.speak) ok = window.AndroidVoice.speak(text) === 'ok'; } catch {}
                 if (!ok && 'speechSynthesis' in window) {
-                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.92; u.pitch = 1.05; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
+                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'hi-IN'; u.rate = 0.95; u.pitch = 1.0; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
                 }
                 return ok;
               }
@@ -502,8 +477,7 @@ jobs:
                 showToast('Voice mic APK ke andar kaam karta hai');
               }
               window.onVoiceOrderResult = function(transcript) {
-                const txt = String(transcript || '').trim();
-                if (!txt) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi.'; return; }
+                const txt = String(transcript || '').trim(); if (!txt) return;
                 document.getElementById('voice-status').textContent = 'Sunaa: "' + txt + '"';
                 pushUndo('Voice order');
                 const lower = txt.toLowerCase(); const menu = loadMenu(); let added = 0;
@@ -511,62 +485,42 @@ jobs:
                 for (const item of menu) {
                   const nm = item.name.toLowerCase();
                   if (lower.includes(nm)) {
-                    let qty = 1;
                     const m = lower.match(new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-                    if (m) qty = parseInt(m[1], 10) || wordsMap[m[1]] || 1;
+                    const qty = m ? (parseInt(m[1], 10) || wordsMap[m[1]] || 1) : 1;
                     const ex = currentItems.find(x => x.name.toLowerCase() === nm);
                     if (ex) ex.qty += qty; else currentItems.push({ name: item.name, qty, rate: Number(item.rate) });
                     added++;
                   }
                 }
-                if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('credit')) document.getElementById('inv-status').value = 'Pending';
+                if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('pending')) document.getElementById('inv-status').value = 'Pending';
                 else if (lower.includes('paid')) document.getElementById('inv-status').value = 'Paid';
-                if (lower.includes('qr') || lower.includes('upi') || lower.includes('online')) document.getElementById('pay-mode').value = 'qr';
-                else if (lower.includes('cash')) document.getElementById('pay-mode').value = 'cash';
                 renderItems();
-                const total = getTotals().grand.toFixed(0);
-                if (added > 0) { showToast(`Added ${added} item(s) • ₹${total}`); speakLoud(`Order updated. Total is ${total} rupees.`); }
-                else showToast('Match nahi hua: ' + txt);
+                if (added > 0) speakLoud(`Total ${getTotals().grand.toFixed(0)} rupaye`);
               };
 
               function loadStock() { return loadJson(K_STOCK, []); }
               function saveStockList(l) { saveJson(K_STOCK, l); }
               function saveStockItem() {
-                const name = document.getElementById('stk-name').value.trim();
-                const qty = parseFloat(document.getElementById('stk-qty').value) || 0;
-                const minQty = parseFloat(document.getElementById('stk-min').value) || 5;
-                const cost = parseFloat(document.getElementById('stk-cost').value) || 0;
-                const sell = parseFloat(document.getElementById('stk-sell').value) || 0;
-                const exp = document.getElementById('stk-exp').value || '';
+                const name = document.getElementById('stk-name').value.trim(); const qty = parseFloat(document.getElementById('stk-qty').value) || 0;
+                const minQty = parseFloat(document.getElementById('stk-min').value) || 5; const cost = parseFloat(document.getElementById('stk-cost').value) || 0;
+                const sell = parseFloat(document.getElementById('stk-sell').value) || 0; const exp = document.getElementById('stk-exp').value || '';
                 if (!name) return showToast('Item name daalo');
                 const list = loadStock(); const idx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-                const obj = { name, qty, minQty, cost, sell, exp };
-                if (idx >= 0) list[idx] = obj; else list.push(obj);
-                saveStockList(list);
-                ['stk-name','stk-qty','stk-cost','stk-sell','stk-exp'].forEach(id => document.getElementById(id).value = '');
-                renderStock(); showToast('Stock saved');
+                const obj = { name, qty, minQty, cost, sell, exp }; if (idx >= 0) list[idx] = obj; else list.push(obj);
+                saveStockList(list); ['stk-name','stk-qty','stk-cost','stk-sell','stk-exp'].forEach(id => document.getElementById(id).value = ''); renderStock();
               }
               function adjStock(i, d) { const l = loadStock(); if (!l[i]) return; l[i].qty = Math.max(0, Number(l[i].qty) + d); saveStockList(l); renderStock(); }
               function delStock(i) { const l = loadStock(); l.splice(i, 1); saveStockList(l); renderStock(); }
               function loadSampleStock() {
                 saveStockList([
                   { name: 'Chai Patti 250g', qty: 4, minQty: 5, cost: 90, sell: 120, exp: '' },
-                  { name: 'Milk Packet', qty: 20, minQty: 6, cost: 25, sell: 30, exp: new Date(Date.now() + 2*86400000).toISOString().slice(0,10) },
-                  { name: 'Biscuit Pack', qty: 35, minQty: 10, cost: 8, sell: 10, exp: '' }
-                ]);
-                renderStock(); showToast('Demo stock loaded');
+                  { name: 'Milk Packet', qty: 20, minQty: 6, cost: 25, sell: 30, exp: new Date(Date.now() + 2*86400000).toISOString().slice(0,10) }
+                ]); renderStock();
               }
-              function copyReorderList() {
-                const low = loadStock().filter(s => Number(s.qty) <= Number(s.minQty || 5));
-                if (!low.length) return showToast('Koi low-stock item nahi hai');
-                copyTextSafe('Reorder List:\n' + low.map(s => `- ${s.name}: qty ${s.qty} (min ${s.minQty})`).join('\n'), 'Reorder list');
-              }
+              function copyReorderList() { const low = loadStock().filter(s => Number(s.qty) <= Number(s.minQty || 5)); if (!low.length) return showToast('No low stock'); shareTextSafe('Reorder List:\n' + low.map(s => `- ${s.name}: ${s.qty}`).join('\n')); }
               function deductStockForBill(items) {
                 const list = loadStock(); let changed = false;
-                for (const it of items) {
-                  const found = list.find(s => s.name.toLowerCase() === it.name.toLowerCase());
-                  if (found) { found.qty = Math.max(0, Number(found.qty) - Number(it.qty || 0)); changed = true; }
-                }
+                for (const it of items) { const f = list.find(s => s.name.toLowerCase() === it.name.toLowerCase()); if (f) { f.qty = Math.max(0, Number(f.qty) - Number(it.qty || 0)); changed = true; } }
                 if (changed) saveStockList(list);
               }
               function renderStock() {
@@ -577,20 +531,16 @@ jobs:
                   const pu = Math.max(0, Number(s.sell || 0) - Number(s.cost || 0)); profit += pu * Number(s.qty || 0);
                   return `<tr><td><strong>${esc(s.name)}</strong>${isLow?' <span class="pill low">LOW</span>':''}${isExp?' <span class="pill due">EXP '+esc(s.exp)+'</span>':''}</td><td class="right">${s.qty}</td><td class="right">₹${pu.toFixed(0)}</td><td><button class="btn-sm btn-success" onclick="adjStock(${i},1)">+1</button><button class="btn-sm" onclick="adjStock(${i},-1)">-1</button><button class="btn-sm btn-danger" onclick="delStock(${i})">×</button></td></tr>`;
                 }).join('');
-                document.getElementById('inv-st-count').textContent = String(list.length);
-                document.getElementById('inv-st-low').textContent = String(low);
-                document.getElementById('inv-st-exp').textContent = String(expCnt);
-                document.getElementById('inv-st-prof').textContent = '₹' + profit.toFixed(0);
-                document.getElementById('stock-body').innerHTML = rows || '<tr><td colspan="4">No inventory items yet.</td></tr>';
+                document.getElementById('inv-st-count').textContent = String(list.length); document.getElementById('inv-st-low').textContent = String(low);
+                document.getElementById('inv-st-exp').textContent = String(expCnt); document.getElementById('inv-st-prof').textContent = '₹' + profit.toFixed(0);
+                document.getElementById('stock-body').innerHTML = rows || '<tr><td colspan="4">No inventory items.</td></tr>';
               }
 
               function switchTab(name) {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
                 document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
-                if (name === 'history') renderHistory();
-                if (name === 'billing') { refreshCustomerDatalist(); renderMenu(); renderHeldBills(); }
-                if (name === 'emi') calcEmi();
-                if (name === 'stock') renderStock();
+                if (name === 'history') renderHistory(); if (name === 'billing') { refreshCustomerDatalist(); renderMenu(); renderHeldBills(); }
+                if (name === 'emi') calcEmi(); if (name === 'stock') renderStock();
               }
               function calcAppend(ch) { calcExpr += ch; document.getElementById('calc-expr').textContent = calcExpr; try { const s = calcExpr.replace(/%/g, '/100'); if (/^[0-9+\-*/().%\s]+$/.test(s)) { const r = Function('"use strict";return (' + s + ')')(); if (Number.isFinite(r)) document.getElementById('calc-val').textContent = r; } } catch {} }
               function calcClear() { calcExpr = ''; document.getElementById('calc-expr').textContent = ''; document.getElementById('calc-val').textContent = '0'; }
@@ -602,263 +552,186 @@ jobs:
               function saveBillsList(l) { saveJson(K_BILLS, l); }
               function loadTrash() { return loadJson(K_TRASH, []); }
               function saveTrashList(l) { saveJson(K_TRASH, l); }
-              function nextInvoiceNumber() { return 'TKN-' + (101 + loadBills().length); }
+              function nextInvoiceNumber() { return 'INV-' + (101 + loadBills().length); }
               function onPayModeChange() { document.getElementById('split-row').style.display = document.getElementById('pay-mode').value === 'split' ? 'grid' : 'none'; }
               function startNewBill(keepTab = true) {
-                editingBillId = null; currentItems = [];
-                document.getElementById('editing-badge').textContent = 'New Bill';
-                document.getElementById('inv-no').value = nextInvoiceNumber();
-                document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
+                editingBillId = null; currentItems = []; document.getElementById('editing-badge').textContent = 'New Bill';
+                document.getElementById('inv-no').value = nextInvoiceNumber(); document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
                 document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = '';
                 document.getElementById('inv-status').value = 'Paid'; document.getElementById('pay-mode').value = 'cash';
                 document.getElementById('split-cash').value = 0; document.getElementById('split-upi').value = 0;
                 document.getElementById('inv-discount').value = 0; document.getElementById('inv-gst').value = '0';
-                onPayModeChange(); renderItems(); renderMenu(); renderHeldBills();
-                if (!keepTab) switchTab('billing');
+                onPayModeChange(); renderItems(); renderMenu(); renderHeldBills(); if (!keepTab) switchTab('billing');
               }
-              function duplicateLastBill() {
-                const last = loadBills()[0]; if (!last) return showToast('Koi purana bill nahi hai');
-                startNewBill(true); currentItems = (last.items || []).map(x => ({ ...x }));
-                document.getElementById('cust-name').value = last.customerName || ''; document.getElementById('cust-phone').value = last.customerPhone || '';
-                renderItems(); showToast('Last bill copied');
-              }
-              function holdCurrentBill() {
-                if (!currentItems.length) return showToast('Hold ke liye item add karo');
-                const held = loadJson(K_HELD, []); held.unshift(collectBillData()); saveJson(K_HELD, held.slice(0, 10));
-                startNewBill(true); showToast('Bill held');
-              }
-              function renderHeldBills() {
-                const held = loadJson(K_HELD, []);
-                document.getElementById('held-bills-bar').innerHTML = held.map((h, i) => `<button class="btn-sm btn-warn" onclick="resumeHeld(${i})">Resume ${esc(h.customerName||'Held')} ₹${Number(h.grandTotal||0).toFixed(0)}</button>`).join('');
-              }
-              function resumeHeld(i) {
-                const held = loadJson(K_HELD, []); const b = held[i]; if (!b) return; held.splice(i, 1); saveJson(K_HELD, held);
-                currentItems = b.items || []; document.getElementById('cust-name').value = b.customerName || ''; document.getElementById('cust-phone').value = b.customerPhone || '';
-                renderItems(); renderHeldBills();
-              }
-              function addItem() {
-                const name = document.getElementById('item-name').value.trim(); const qty = parseFloat(document.getElementById('item-qty').value) || 0; const rate = parseFloat(document.getElementById('item-rate').value) || 0;
-                if (!name || qty <= 0) return showToast('Item name & qty daalo');
-                pushUndo('Added ' + name); currentItems.push({ name, qty, rate });
-                document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = ''; renderItems();
-              }
-              function removeItem(i) { pushUndo('Removed item'); currentItems.splice(i, 1); renderItems(); }
+              function duplicateLastBill() { const last = loadBills()[0]; if (!last) return showToast('No previous bill'); startNewBill(true); currentItems = (last.items||[]).map(x=>({...x})); document.getElementById('cust-name').value = last.customerName||''; document.getElementById('cust-phone').value = last.customerPhone||''; renderItems(); }
+              function holdCurrentBill() { if (!currentItems.length) return showToast('Add item first'); const held = loadJson(K_HELD, []); held.unshift(collectBillData()); saveJson(K_HELD, held.slice(0,10)); startNewBill(true); showToast('Bill held'); }
+              function renderHeldBills() { const held = loadJson(K_HELD, []); document.getElementById('held-bills-bar').innerHTML = held.map((h,i)=>`<button class="btn-sm btn-warn" onclick="resumeHeld(${i})">Resume ${esc(h.customerName||'Held')} ₹${Number(h.grandTotal||0).toFixed(0)}</button>`).join(''); }
+              function resumeHeld(i) { const held = loadJson(K_HELD, []); const b = held[i]; if (!b) return; held.splice(i,1); saveJson(K_HELD, held); currentItems = b.items||[]; renderItems(); renderHeldBills(); }
+              function addItem() { const name = document.getElementById('item-name').value.trim(); const qty = parseFloat(document.getElementById('item-qty').value)||0; const rate = parseFloat(document.getElementById('item-rate').value)||0; if (!name||qty<=0) return showToast('Name & qty daalo'); pushUndo('Added '+name); currentItems.push({name,qty,rate}); document.getElementById('item-name').value=''; document.getElementById('item-qty').value=1; document.getElementById('item-rate').value=''; renderItems(); }
+              function removeItem(i) { pushUndo('Removed item'); currentItems.splice(i,1); renderItems(); }
               function quickDisc(amt) { document.getElementById('inv-discount').value = amt; renderTotals(); }
-              function quickDiscPct(p) { const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0); document.getElementById('inv-discount').value = ((sub * p) / 100).toFixed(2); renderTotals(); }
-              function applyRoundOff() { const t = getTotals(); const diff = t.grand - Math.floor(t.grand); if (diff > 0) { document.getElementById('inv-discount').value = (t.disc + diff).toFixed(2); renderTotals(); } }
-              function getTotals() {
-                const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0);
-                const disc = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0);
-                const gstPct = parseFloat(document.getElementById('inv-gst').value) || 0;
-                const gst = (Math.max(0, sub - disc) * gstPct) / 100;
-                return { sub, disc, gstPct, gst, grand: Math.max(0, sub - disc) + gst };
-              }
-              function renderItems() {
-                document.getElementById('items-body').innerHTML = currentItems.map((it, i) => `<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty * it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join('');
-                renderTotals();
-              }
-              function renderTotals() {
-                const t = getTotals();
-                document.getElementById('sum-sub').textContent = t.sub.toFixed(2); document.getElementById('sum-disc').textContent = t.disc.toFixed(2);
-                document.getElementById('sum-gst').textContent = t.gst.toFixed(2); document.getElementById('sum-grand').textContent = t.grand.toFixed(2);
-              }
+              function quickDiscPct(p) { const sub = currentItems.reduce((s,it)=>s+it.qty*it.rate,0); document.getElementById('inv-discount').value = ((sub*p)/100).toFixed(2); renderTotals(); }
+              function applyRoundOff() { const t = getTotals(); const diff = t.grand - Math.floor(t.grand); if (diff>0) { document.getElementById('inv-discount').value = (t.disc+diff).toFixed(2); renderTotals(); } }
+              function getTotals() { const sub = currentItems.reduce((s,it)=>s+it.qty*it.rate,0); const disc = Math.max(0,parseFloat(document.getElementById('inv-discount').value)||0); const gstPct = parseFloat(document.getElementById('inv-gst').value)||0; const gst = (Math.max(0,sub-disc)*gstPct)/100; return {sub,disc,gstPct,gst,grand:Math.max(0,sub-disc)+gst}; }
+              function renderItems() { document.getElementById('items-body').innerHTML = currentItems.map((it,i)=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty*it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join(''); renderTotals(); }
+              function renderTotals() { const t = getTotals(); document.getElementById('sum-sub').textContent = t.sub.toFixed(2); document.getElementById('sum-disc').textContent = t.disc.toFixed(2); document.getElementById('sum-gst').textContent = t.gst.toFixed(2); document.getElementById('sum-grand').textContent = t.grand.toFixed(2); }
               function collectBillData() {
                 const t = getTotals(); const status = document.getElementById('inv-status').value || 'Paid';
                 const mode = document.getElementById('pay-mode').value || 'cash';
                 const splitCash = parseFloat(document.getElementById('split-cash').value) || 0;
                 const splitUpi = parseFloat(document.getElementById('split-upi').value) || 0;
-                return {
-                  id: editingBillId || ('bill_' + Date.now()),
-                  invNo: document.getElementById('inv-no').value.trim() || nextInvoiceNumber(),
-                  date: document.getElementById('inv-date').value || new Date().toISOString().slice(0, 10),
-                  customerName: document.getElementById('cust-name').value.trim() || 'Walk-in Customer',
-                  customerPhone: document.getElementById('cust-phone').value.trim(),
-                  status, paymentMode: mode, splitCash, splitUpi,
-                  paidAmount: status === 'Paid' ? t.grand : (mode === 'split' ? (splitCash + splitUpi) : 0),
-                  items: currentItems.map(x => ({ ...x })),
-                  discount: t.disc, gstPct: t.gstPct, subtotal: t.sub, gst: t.gst, grandTotal: t.grand,
-                  format: document.getElementById('print-format').value
-                };
+                const paidAmount = status === 'Paid' ? t.grand : (splitCash + splitUpi);
+                return { id: editingBillId || ('bill_'+Date.now()), invNo: document.getElementById('inv-no').value.trim()||nextInvoiceNumber(), date: document.getElementById('inv-date').value||new Date().toISOString().slice(0,10), customerName: document.getElementById('cust-name').value.trim()||'Walk-in Customer', customerPhone: document.getElementById('cust-phone').value.trim(), status, paymentMode: mode, splitCash, splitUpi, paidAmount, items: currentItems.map(x=>({...x})), discount: t.disc, gstPct: t.gstPct, subtotal: t.sub, gst: t.gst, grandTotal: t.grand, format: document.getElementById('print-format').value };
               }
               function saveBill() {
-                if (!currentItems.length) return showToast('Kam se kam ek item add karo');
-                const bill = collectBillData();
-                const limit = Number(loadMeta().creditLimit || 5000);
-                if (bill.status === 'Pending' && bill.grandTotal > limit) showToast(`Warning: Credit limit ₹${limit} cross!`);
-                const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id);
+                if (!currentItems.length) return showToast('Add item first');
+                const bill = collectBillData(); const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id);
                 if (idx >= 0) bills[idx] = bill; else { bills.unshift(bill); deductStockForBill(bill.items); }
-                saveBillsList(bills); editingBillId = bill.id;
-                document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo;
+                saveBillsList(bills); editingBillId = bill.id; document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo;
                 refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo);
               }
-              function deleteBill(id) {
-                const bills = loadBills(); const target = bills.find(b => b.id === id); if (!target) return;
-                const trash = loadTrash(); trash.unshift({ ...target, deletedAt: new Date().toISOString().slice(0, 10) });
-                saveTrashList(trash.slice(0, 100));
-                saveBillsList(bills.filter(b => b.id !== id));
-                renderHistory(); showToast('Moved to Recycle Bin');
+              function editBill(id) {
+                const b = loadBills().find(x => x.id === id); if (!b) return;
+                editingBillId = b.id; currentItems = (b.items||[]).map(x=>({...x}));
+                document.getElementById('editing-badge').textContent = 'Editing: ' + b.invNo;
+                document.getElementById('inv-no').value = b.invNo; document.getElementById('inv-date').value = b.date;
+                document.getElementById('cust-name').value = b.customerName; document.getElementById('cust-phone').value = b.customerPhone||'';
+                document.getElementById('inv-status').value = b.status||'Paid'; document.getElementById('pay-mode').value = b.paymentMode||'cash';
+                document.getElementById('split-cash').value = b.splitCash||0; document.getElementById('split-upi').value = b.splitUpi||0;
+                document.getElementById('inv-discount').value = b.discount||0; document.getElementById('inv-gst').value = String(b.gstPct??0);
+                onPayModeChange(); renderItems(); switchTab('billing');
               }
-              function restoreBill(id) {
-                const trash = loadTrash(); const target = trash.find(b => b.id === id); if (!target) return;
-                saveTrashList(trash.filter(b => b.id !== id));
-                const bills = loadBills(); bills.unshift(target); saveBillsList(bills);
-                renderHistory(); showToast('Bill restored!');
-              }
-              function permDeleteBill(id) { saveTrashList(loadTrash().filter(b => b.id !== id)); renderHistory(); showToast('Deleted forever'); }
-              function emptyTrash() { saveTrashList([]); renderHistory(); showToast('Recycle Bin emptied'); }
+              function deleteBill(id) { const bills = loadBills(); const t = bills.find(b=>b.id===id); if (!t) return; const tr = loadTrash(); tr.unshift({...t, deletedAt:new Date().toISOString().slice(0,10)}); saveTrashList(tr.slice(0,100)); saveBillsList(bills.filter(b=>b.id!==id)); renderHistory(); showToast('Moved to Recycle Bin'); }
+              function restoreBill(id) { const tr = loadTrash(); const t = tr.find(b=>b.id===id); if (!t) return; saveTrashList(tr.filter(b=>b.id!==id)); const b = loadBills(); b.unshift(t); saveBillsList(b); renderHistory(); showToast('Restored'); }
+              function permDeleteBill(id) { saveTrashList(loadTrash().filter(b=>b.id!==id)); renderHistory(); }
+              function emptyTrash() { saveTrashList([]); renderHistory(); }
               function addPartialJama(id) {
-                const bills = loadBills(); const b = bills.find(x => x.id === id); if (!b) return;
-                const due = Math.max(0, Number(b.grandTotal || 0) - Number(b.paidAmount || 0));
+                const bills = loadBills(); const b = bills.find(x=>x.id===id); if (!b) return;
+                const paid = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0));
+                const due = Math.max(0, Number(b.grandTotal||0) - paid);
                 const amt = parseFloat(prompt(`Jama amount (Baaki ₹${due.toFixed(0)}):`, String(due.toFixed(0))));
-                if (!Number.isFinite(amt) || amt <= 0) return;
-                b.paidAmount = Math.min(Number(b.grandTotal || 0), Number(b.paidAmount || 0) + amt);
-                if (b.paidAmount >= Number(b.grandTotal || 0)) b.status = 'Paid';
+                if (!Number.isFinite(amt)||amt<=0) return;
+                b.paidAmount = Math.min(Number(b.grandTotal||0), paid + amt);
+                b.splitCash = Number(b.splitCash||0) + amt;
+                if (b.paidAmount >= Number(b.grandTotal||0)) b.status = 'Paid';
                 saveBillsList(bills); renderHistory();
               }
-              function whatsappReminder(id) {
-                const b = loadBills().find(x => x.id === id); if (!b) return;
-                const due = Math.max(0, Number(b.grandTotal || 0) - Number(b.paidAmount || 0));
-                const phone = (b.customerPhone || '').replace(/[^0-9]/g, '');
-                const txt = `Namaste ${b.customerName}, bill ${b.invNo} ka baaki ₹${due.toFixed(0)} pending hai. - ${loadShop().name}`;
-                if (phone) window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(txt)}`, '_blank');
-                else copyTextSafe(txt, 'Reminder');
+              function shareTextSafe(txt) {
+                try { if (window.AndroidShare && window.AndroidShare.shareText) { window.AndroidShare.shareText(txt); return; } } catch {}
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>showToast('Copied'));
               }
-              function refreshCustomerDatalist() { const names = [...new Set(loadBills().map(b => b.customerName).filter(Boolean))]; document.getElementById('cust-datalist').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join(''); }
-              function autofillCustomer() { const n = document.getElementById('cust-name').value.trim().toLowerCase(); const m = loadBills().find(b => (b.customerName || '').toLowerCase() === n && b.customerPhone); if (m && !document.getElementById('cust-phone').value) document.getElementById('cust-phone').value = m.customerPhone; }
+              function whatsappReminder(id) {
+                const b = loadBills().find(x=>x.id===id); if (!b) return;
+                const paid = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0));
+                const due = Math.max(0, Number(b.grandTotal||0) - paid);
+                const txt = `Namaste ${b.customerName} (${b.customerPhone||''}), bill ${b.invNo} Total ₹${Number(b.grandTotal||0).toFixed(0)}, Jama ₹${paid.toFixed(0)}, Baaki ₹${due.toFixed(0)} pending hai. - ${loadShop().name}`;
+                shareTextSafe(txt);
+              }
+              function refreshCustomerDatalist() { const names = [...new Set(loadBills().map(b=>b.customerName).filter(Boolean))]; document.getElementById('cust-datalist').innerHTML = names.map(n=>`<option value="${esc(n)}"></option>`).join(''); }
+              function autofillCustomer() { const n = document.getElementById('cust-name').value.trim().toLowerCase(); const m = loadBills().find(b=>(b.customerName||'').toLowerCase()===n&&b.customerPhone); if (m && !document.getElementById('cust-phone').value) document.getElementById('cust-phone').value = m.customerPhone; }
               function renderHistory() {
-                refreshBackupBadge();
-                const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
-                const st = document.getElementById('history-status').value || 'all';
-                const all = loadBills();
-                const stock = loadStock();
-                const marginMap = new Map(stock.map(s => [s.name.toLowerCase(), Math.max(0, Number(s.sell||0) - Number(s.cost||0))]));
-                let profit = 0;
-                for (const b of all) for (const it of (b.items || [])) profit += (marginMap.get(String(it.name).toLowerCase()) || 0) * Number(it.qty || 0);
-                const filtered = all.filter(b => (st === 'all' || (b.status || 'Paid') === st) && (!q || (b.invNo||'').toLowerCase().includes(q) || (b.customerName||'').toLowerCase().includes(q) || (b.customerPhone||'').toLowerCase().includes(q)));
-                const rev = filtered.reduce((s,b) => s + Number(b.grandTotal||0), 0);
-                const due = filtered.reduce((s,b) => s + Math.max(0, Number(b.grandTotal||0) - Number(b.paidAmount || (b.status==='Paid'?b.grandTotal:0))), 0);
-                document.getElementById('st-count').textContent = String(filtered.length);
-                document.getElementById('st-rev').textContent = '₹' + rev.toFixed(0);
-                document.getElementById('st-due').textContent = '₹' + due.toFixed(0);
-                document.getElementById('st-profit').textContent = '₹' + profit.toFixed(0);
-                document.getElementById('bills-body').innerHTML = filtered.map(b => {
-                  const paid = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0));
-                  const rem = Math.max(0, Number(b.grandTotal||0) - paid);
-                  const isDue = rem > 0;
-                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${isDue?'Due ₹'+rem.toFixed(0):'Paid'}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button>${isDue?`<button class="btn-sm btn-success" onclick="addPartialJama('${b.id}')">Jama</button><button class="btn-sm btn-warn" onclick="whatsappReminder('${b.id}')">WA</button>`:''}<button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Bin</button></td></tr>`;
+                const q = (document.getElementById('history-search').value||'').trim().toLowerCase();
+                const st = document.getElementById('history-status').value||'all';
+                const all = loadBills(); const stock = loadStock();
+                const marginMap = new Map(stock.map(s=>[s.name.toLowerCase(), Math.max(0,Number(s.sell||0)-Number(s.cost||0))]));
+                let profit = 0; for (const b of all) for (const it of (b.items||[])) profit += (marginMap.get(String(it.name).toLowerCase())||0)*Number(it.qty||0);
+                const filtered = all.filter(b => (st==='all'||(b.status||'Paid')===st) && (!q||(b.invNo||'').toLowerCase().includes(q)||(b.customerName||'').toLowerCase().includes(q)||(b.customerPhone||'').toLowerCase().includes(q)));
+                const rev = filtered.reduce((s,b)=>s+Number(b.grandTotal||0),0);
+                const due = filtered.reduce((s,b)=>{ const p = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0)); return s + Math.max(0,Number(b.grandTotal||0)-p); },0);
+                document.getElementById('st-count').textContent = String(filtered.length); document.getElementById('st-rev').textContent = '₹'+rev.toFixed(0);
+                document.getElementById('st-due').textContent = '₹'+due.toFixed(0); document.getElementById('st-profit').textContent = '₹'+profit.toFixed(0);
+                document.getElementById('bills-body').innerHTML = filtered.map(b=>{
+                  const p = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0));
+                  const rem = Math.max(0,Number(b.grandTotal||0)-p); const isDue = rem>0;
+                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${isDue?'Due ₹'+rem.toFixed(0):'Paid'}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button><button class="btn-sm" onclick="editBill('${b.id}')">Edit</button>${isDue?`<button class="btn-sm btn-success" onclick="addPartialJama('${b.id}')">Jama</button><button class="btn-sm btn-warn" onclick="whatsappReminder('${b.id}')">WA</button>`:''}<button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Bin</button></td></tr>`;
                 }).join('') || '<tr><td colspan="4">No bills</td></tr>';
                 const trash = loadTrash();
-                document.getElementById('trash-body').innerHTML = trash.map(b => `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">Del ${esc(b.deletedAt||'')}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-success" onclick="restoreBill('${b.id}')">Restore</button><button class="btn-sm btn-danger" onclick="permDeleteBill('${b.id}')">Del</button></td></tr>`).join('') || '<tr><td colspan="4">Recycle Bin empty</td></tr>';
+                document.getElementById('trash-body').innerHTML = trash.map(b=>`<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">Del ${esc(b.deletedAt||'')}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-success" onclick="restoreBill('${b.id}')">Restore</button><button class="btn-sm btn-danger" onclick="permDeleteBill('${b.id}')">Del</button></td></tr>`).join('') || '<tr><td colspan="4">Recycle Bin empty</td></tr>';
               }
-              function copyDayEndReport() {
-                const today = new Date().toISOString().slice(0, 10);
-                const bills = loadBills().filter(b => b.date === today);
-                const rev = bills.reduce((s,b) => s + Number(b.grandTotal||0), 0);
-                copyTextSafe(`${loadShop().name} Z-Report (${today})\nBills: ${bills.length}\nTotal: ₹${rev.toFixed(2)}`, 'Z-Report');
-              }
-              function copyCustomerStatement() {
-                const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
-                const list = loadBills().filter(b => !q || (b.customerName||'').toLowerCase().includes(q));
-                const total = list.reduce((s,b) => s + Number(b.grandTotal||0), 0);
-                copyTextSafe(`Ledger (${q||'All'}): ${list.length} bills, Total ₹${total.toFixed(2)}\n` + list.map(b => `${b.date} ${b.invNo} ₹${Number(b.grandTotal).toFixed(0)} (${b.status})`).join('\n'), 'Ledger');
-              }
+              function copyDayEndReport() { const today = new Date().toISOString().slice(0,10); const bills = loadBills().filter(b=>b.date===today); shareTextSafe(`${loadShop().name} Z-Report (${today})\nBills: ${bills.length}\nTotal: ₹${bills.reduce((s,b)=>s+Number(b.grandTotal||0),0).toFixed(2)}`); }
+              function copyCustomerStatement() { const q = (document.getElementById('history-search').value||'').trim().toLowerCase(); const list = loadBills().filter(b=>!q||(b.customerName||'').toLowerCase().includes(q)); shareTextSafe(`Ledger (${q||'All'}):\n` + list.map(b=>`${b.date} ${b.invNo} ₹${Number(b.grandTotal).toFixed(0)} (${b.status})`).join('\n')); }
 
-              function buildUpiUri(bill, shop) {
-                if (!shop.upi) return '';
-                const amt = Number(bill.grandTotal || 0).toFixed(2);
-                return `upi://pay?pa=${encodeURIComponent(shop.upi)}&pn=${encodeURIComponent(shop.upiName || shop.name || 'SAI Billing')}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(bill.invNo || 'Bill')}`;
-              }
-              function renderQrDataUrl(text) {
-                try { if (window.AndroidQr && window.AndroidQr.makeQrBase64) { const b64 = window.AndroidQr.makeQrBase64(text, 240); if (b64) return 'data:image/png;base64,' + b64; } } catch {}
-                const c = document.createElement('canvas'); c.width = 220; c.height = 220;
-                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,220,220); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('UPI QR', 82, 112); return c.toDataURL('image/png');
+              function buildUpiUri(bill, shop) { if (!shop.upi) return ''; const amt = Number(bill.grandTotal||0).toFixed(2); return `upi://pay?pa=${encodeURIComponent(shop.upi)}&pn=${encodeURIComponent(shop.upiName||shop.name||'SAI Billing')}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(bill.invNo||'Bill')}`; }
+              function renderQrDataUrl(text) { try { if (window.AndroidQr && window.AndroidQr.makeQrBase64) { const b64 = window.AndroidQr.makeQrBase64(text, 240); if (b64) return 'data:image/png;base64,' + b64; } } catch {} return ''; }
+              function getPaymentBreakdown(bill) {
+                const total = Number(bill.grandTotal || 0);
+                const paid = Number(bill.paidAmount ?? (bill.status === 'Paid' ? total : 0));
+                const cash = Number(bill.splitCash ?? (bill.paymentMode === 'cash' ? paid : 0));
+                const upi = Number(bill.splitUpi ?? (bill.paymentMode === 'qr' ? paid : 0));
+                const balance = Math.max(0, total - Math.max(paid, cash + upi));
+                return { total, cash, upi, paid: Math.max(paid, cash + upi), balance };
               }
               function buildInvoiceHtml(bill) {
-                const shop = loadShop(); const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split');
+                const shop = loadShop(); const pb = getPaymentBreakdown(bill);
+                const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split');
                 const upiUri = isQr ? buildUpiUri(bill, shop) : ''; const qrSrc = upiUri ? renderQrDataUrl(upiUri) : '';
-                const qrBlock = isQr && upiUri ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" style="width:108px;height:108px;border:1px solid #cbd5e1;border-radius:6px;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>` : `<div class="qr-box" style="font-size:12px;">Mode: <strong>${esc(bill.paymentMode||'Cash')}</strong></div>`;
-                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;"><div><div style="font-size:18px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:12px 14px;"><div style="font-size:12px;margin-bottom:6px;"><strong>${esc(bill.customerName)}</strong> ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status)}</strong></div><table style="color:#0f172a;"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:8px 0 0;font-size:11px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
+                const qrBlock = isQr && upiUri ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" style="width:108px;height:108px;border:1px solid #cbd5e1;border-radius:6px;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">₹${pb.total.toFixed(2)}</div></div></div>` : '';
+                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;"><div><div style="font-size:18px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:12px 14px;"><div style="font-size:12px;margin-bottom:6px;"><strong>${esc(bill.customerName)}</strong> ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status)}</strong></div><table style="color:#0f172a;"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Total: ₹${pb.total.toFixed(2)}</strong></div><div style="margin-top:6px;padding-top:6px;border-top:1px dashed #94a3b8;color:#0f172a;"><div>Cash / Jama Paid: <strong>₹${pb.cash.toFixed(2)}</strong></div><div>UPI Paid: <strong>₹${pb.upi.toFixed(2)}</strong></div><div style="color:${pb.balance>0?'#b91c1c':'#15803d'};font-weight:800;">Pending Balance: ₹${pb.balance.toFixed(2)}</div></div></div>${qrBlock}<p style="text-align:center;margin:8px 0 0;font-size:11px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
               }
               function renderBillJpgBase64(bill) {
-                const shop = loadShop(); const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split');
-                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
-                const W = 820, H = 370 + bill.items.length * 42 + (upiUri ? 205 : 0);
+                const shop = loadShop(); const pb = getPaymentBreakdown(bill);
+                const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split'); const upiUri = isQr ? buildUpiUri(bill, shop) : '';
+                const W = 820, H = 430 + bill.items.length * 42 + (upiUri ? 205 : 0);
                 const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d');
                 ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0,0,W,H); ctx.fillStyle = '#fff'; ctx.fillRect(24,24,W-48,H-48);
                 ctx.fillStyle = '#0f172a'; ctx.fillRect(24,24,W-48,108);
-                ctx.fillStyle = '#fff'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(shop.name || 'SAI Billing', 48, 70);
-                ctx.fillStyle = '#cbd5e1'; ctx.font = '18px sans-serif'; ctx.fillText(shop.address || '', 48, 104);
-                ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(bill.invNo || '', W-48, 70);
-                ctx.fillStyle = '#f8fafc'; ctx.font = '17px sans-serif'; ctx.fillText(bill.date || '', W-48, 104); ctx.textAlign = 'left';
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(shop.name||'SAI Billing', 48, 70);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '18px sans-serif'; ctx.fillText(shop.address||'', 48, 104);
+                ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(bill.invNo||'', W-48, 70);
+                ctx.fillStyle = '#f8fafc'; ctx.font = '17px sans-serif'; ctx.fillText(bill.date||'', W-48, 104); ctx.textAlign = 'left';
                 let y = 166; ctx.fillStyle = '#0f172a'; ctx.font = '20px sans-serif';
                 ctx.fillText(`Customer: ${bill.customerName} ${bill.customerPhone?'('+bill.customerPhone+')':''}`, 48, y);
-                ctx.fillText(`Status: ${bill.status}  |  Mode: ${bill.paymentMode || 'cash'}`, 48, y + 32);
+                ctx.fillText(`Status: ${bill.status}`, 48, y + 32);
                 y += 64; ctx.fillStyle = '#f1f5f9'; ctx.fillRect(48, y-24, W-96, 36);
                 ctx.fillStyle = '#334155'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('Item', 58, y); ctx.fillText('Qty', 470, y); ctx.fillText('Rate', 560, y); ctx.textAlign = 'right'; ctx.fillText('Amount', W-58, y); ctx.textAlign = 'left';
                 ctx.font = '19px sans-serif'; ctx.fillStyle = '#0f172a';
-                for (const it of bill.items) {
-                  y += 40; ctx.fillText(String(it.name).slice(0,34), 58, y); ctx.fillText(String(it.qty), 470, y); ctx.fillText(Number(it.rate).toFixed(2), 560, y);
-                  ctx.textAlign = 'right'; ctx.fillText((it.qty*it.rate).toFixed(2), W-58, y); ctx.textAlign = 'left';
-                }
+                for (const it of bill.items) { y += 40; ctx.fillText(String(it.name).slice(0,34), 58, y); ctx.fillText(String(it.qty), 470, y); ctx.fillText(Number(it.rate).toFixed(2), 560, y); ctx.textAlign = 'right'; ctx.fillText((it.qty*it.rate).toFixed(2), W-58, y); ctx.textAlign = 'left'; }
                 y += 44; ctx.textAlign = 'right'; ctx.font = '20px sans-serif';
-                ctx.fillText(`Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`, W-58, y);
-                ctx.fillText(`Discount: -Rs.${Number(bill.discount).toFixed(2)}`, W-58, y+30);
-                ctx.fillText(`GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`, W-58, y+60);
-                ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#15803d'; ctx.fillText(`Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, W-58, y+98); ctx.textAlign = 'left';
+                ctx.fillText(`Total: Rs.${pb.total.toFixed(2)}`, W-58, y);
+                ctx.fillText(`Cash/Jama Paid: Rs.${pb.cash.toFixed(2)}`, W-58, y+30);
+                ctx.fillText(`UPI Paid: Rs.${pb.upi.toFixed(2)}`, W-58, y+60);
+                ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = pb.balance > 0 ? '#b91c1c' : '#15803d';
+                ctx.fillText(`Pending Balance: Rs.${pb.balance.toFixed(2)}`, W-58, y+98); ctx.textAlign = 'left';
                 if (upiUri) {
                   const qy = y+120; ctx.fillStyle = '#f8fafc'; ctx.fillRect(48, qy, W-96, 164); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(48, qy, W-96, 164);
                   const imgEl = document.getElementById('preview-qr-img');
                   if (imgEl && imgEl.complete) ctx.drawImage(imgEl, 64, qy+14, 136, 136);
                   ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('UPI QR Payment', 220, qy+52);
                   ctx.font = '19px sans-serif'; ctx.fillText(shop.upi, 220, qy+88);
-                  ctx.font = 'bold 20px sans-serif'; ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 220, qy+126);
-                  y = qy + 186;
-                } else y += 132;
-                ctx.fillStyle = '#475569'; ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(shop.note || 'Thank you!', W/2, y); ctx.textAlign = 'left';
+                  ctx.font = 'bold 20px sans-serif'; ctx.fillText('Amount: Rs.' + pb.total.toFixed(2), 220, qy+126);
+                }
                 return canvas.toDataURL('image/jpeg', 0.95).split(',')[1] || '';
               }
-              function buildBillText(bill) { const shop = loadShop(); return [shop.name, `Invoice: ${bill.invNo} | ${bill.date} | ${bill.status}`, `Customer: ${bill.customerName}`, ...bill.items.map(i=>`${i.name} x${i.qty} = ${(i.qty*i.rate).toFixed(2)}`), `Total: Rs.${Number(bill.grandTotal).toFixed(2)}`].join('\n'); }
-              function confirmVoiceReceived() { if (!activePreviewBill) return; const amt = Number(activePreviewBill.grandTotal || 0).toFixed(0); const ok = speakLoud(`Payment of ${amt} rupees received. Thank you!`); showToast(ok ? ('Voice: ₹' + amt) : 'Voice ready ho raha hai'); }
+              function buildBillText(bill) { const pb = getPaymentBreakdown(bill); return `${loadShop().name} | ${bill.invNo}\nTotal: Rs.${pb.total.toFixed(2)} | Cash/Jama: Rs.${pb.cash.toFixed(2)} | Pending: Rs.${pb.balance.toFixed(2)}`; }
+              function confirmVoiceReceived() { if (!activePreviewBill) return; const pb = getPaymentBreakdown(activePreviewBill); const spoken = pb.balance > 0 ? `Kul bill ${pb.total.toFixed(0)} rupaye. ${pb.cash.toFixed(0)} rupaye jama, aur ${pb.balance.toFixed(0)} rupaye baaki hain.` : `Payment of ${pb.total.toFixed(0)} rupees received. Thank you!`; const ok = speakLoud(spoken); showToast(ok ? 'Voice alert played' : 'Voice ready ho raha hai'); }
               function setPreviewMode(mode) { if (!activePreviewBill) return; activePreviewBill.paymentMode = mode; ['cash','qr','split'].forEach(m => document.getElementById('chip-' + m).classList.toggle('active', mode === m)); const html = buildInvoiceHtml(activePreviewBill); document.getElementById('preview-content').innerHTML = html; document.getElementById('print-sheet').innerHTML = html; }
               function syncPreviewFormat() { const fmt = document.getElementById('preview-format').value || 'a4'; document.getElementById('print-format').value = fmt; if (activePreviewBill) activePreviewBill.format = fmt; document.getElementById('print-sheet').className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4'); }
               function openBillPreview(bill) { activePreviewBill = { ...bill }; document.getElementById('preview-format').value = activePreviewBill.format || 'a4'; syncPreviewFormat(); setPreviewMode(activePreviewBill.paymentMode || 'cash'); document.getElementById('preview-overlay').classList.add('open'); }
-              function openCurrentPreview() { if (!currentItems.length) return showToast('Pehle item add karo'); openBillPreview(collectBillData()); }
-              function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (b) openBillPreview(b); }
+              function openCurrentPreview() { if (!currentItems.length) return showToast('Add item first'); openBillPreview(collectBillData()); }
+              function viewSavedBill(id) { const b = loadBills().find(x=>x.id===id); if (b) openBillPreview(b); }
               function triggerNativePrint() { try { if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage(); else window.print(); } catch {} }
-              function triggerWifiPrint() { if (!activePreviewBill) return; const ip = document.getElementById('wifi-ip').value.trim(); const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100; saveWifi(ip, port); try { showToast(window.AndroidWifiPrint.printRaw(ip, port, buildBillText(activePreviewBill) + '\n\n\n')); } catch { showToast('APK only'); } }
-              function scanWifiPrinters() { const ip = document.getElementById('wifi-ip').value.trim() || '192.168.1.100'; try { const f = window.AndroidWifiPrint.scanSubnet(ip, 9100); if (f && f !== 'none') { document.getElementById('wifi-ip').value = f; showToast('Found: ' + f); } else showToast('Not found'); } catch {} }
-              function triggerUsbPrint() { if (!activePreviewBill) return; try { showToast(window.AndroidUsbPrint.printUsb(buildBillText(activePreviewBill) + '\n\n\n')); } catch {} }
-              function shareBillJpg() { if (!activePreviewBill) return; const b64 = renderBillJpgBase64(activePreviewBill); try { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); } catch { copyTextSafe(buildBillText(activePreviewBill), 'Bill'); } }
-              function copyPreviewText() { if (activePreviewBill) copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
+              function triggerWifiPrint() { if (!activePreviewBill) return; const ip = document.getElementById('wifi-ip').value.trim(); const port = parseInt(document.getElementById('wifi-port').value,10)||9100; saveWifi(ip,port); try { showToast(window.AndroidWifiPrint.printRaw(ip,port,buildBillText(activePreviewBill)+'\n\n\n')); } catch { showToast('APK only'); } }
+              function scanWifiPrinters() { const ip = document.getElementById('wifi-ip').value.trim()||'192.168.1.100'; try { const f = window.AndroidWifiPrint.scanSubnet(ip,9100); if (f&&f!=='none'){ document.getElementById('wifi-ip').value=f; showToast('Found: '+f); } } catch {} }
+              function triggerUsbPrint() { if (!activePreviewBill) return; try { showToast(window.AndroidUsbPrint.printUsb(buildBillText(activePreviewBill)+'\n\n\n')); } catch {} }
+              function shareBillJpg() { if (!activePreviewBill) return; const b64 = renderBillJpgBase64(activePreviewBill); try { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo+'.jpg', b64); } catch { shareTextSafe(buildBillText(activePreviewBill)); } }
+              function copyPreviewText() { if (activePreviewBill) shareTextSafe(buildBillText(activePreviewBill)); }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
-              function copyTextSafe(txt, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label, txt)); else prompt(label, txt); }
 
               function buildBackupPayload() { return JSON.stringify({ meta: loadMeta(), shop: loadShop(), menu: loadMenu(), stock: loadStock(), bills: loadBills(), trash: loadTrash(), savedAt: new Date().toISOString() }, null, 2); }
-              function exportBackup() { markBackupDone(); copyTextSafe(buildBackupPayload(), 'Backup JSON'); }
-              function downloadBackupFile() { markBackupDone(); const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup'; const blob = new Blob([buildBackupPayload()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sai-v31-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
-              function shareBackupFile() { markBackupDone(); const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup'; try { window.AndroidShare.shareTextFile(`sai-v31-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
-              function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
-              function importBackup() {
-                try {
-                  const p = JSON.parse(document.getElementById('import-json').value);
-                  if (Array.isArray(p.bills)) saveBillsList(p.bills); else if (Array.isArray(p)) saveBillsList(p);
-                  if (Array.isArray(p.trash)) saveTrashList(p.trash);
-                  if (Array.isArray(p.menu)) saveMenuList(p.menu);
-                  if (Array.isArray(p.stock)) saveStockList(p.stock);
-                  if (p.shop) saveJson(K_SHOP, p.shop);
-                  if (p.meta) saveJson(K_META, p.meta);
-                  renderHistory(); renderMenu(); renderStock(); showToast('Restored!');
-                } catch { showToast('Invalid JSON'); }
-              }
+              function exportBackup() { shareTextSafe(buildBackupPayload()); }
+              function downloadBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; const blob = new Blob([buildBackupPayload()],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`sai-v32-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
+              function shareBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; try { window.AndroidShare.shareTextFile(`sai-v32-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
+              function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display==='none'?'block':'none'; }
+              function importBackup() { try { const p = JSON.parse(document.getElementById('import-json').value); if (Array.isArray(p.bills)) saveBillsList(p.bills); else if (Array.isArray(p)) saveBillsList(p); if (Array.isArray(p.trash)) saveTrashList(p.trash); if (Array.isArray(p.menu)) saveMenuList(p.menu); if (Array.isArray(p.stock)) saveStockList(p.stock); if (p.shop) saveJson(K_SHOP,p.shop); if (p.meta) saveJson(K_META,p.meta); renderHistory(); renderMenu(); renderStock(); showToast('Restored'); } catch { showToast('Invalid JSON'); } }
 
-              function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
-              function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); }
+              function calcEmi() { const p = Math.max(0,parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0,parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1,parseInt(document.getElementById('emi-months').value,10)||1); let emi=0; if(p>0){ if(r===0) emi=p/n; else { const pw=Math.pow(1+r,n); emi=(p*r*pw)/(pw-1); } } const total=emi*n; document.getElementById('emi-monthly').textContent='₹'+emi.toFixed(2); document.getElementById('emi-interest').textContent='₹'+Math.max(0,total-p).toFixed(2); document.getElementById('emi-total').textContent='₹'+total.toFixed(2); return {n,total}; }
+              function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({name:`Loan EMI (${e.n}m)`,qty:1,rate:Number(e.total.toFixed(2))}); renderItems(); switchTab('billing'); }
 
               (function init() {
-                const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note;
-                const m = loadMeta(); document.getElementById('backup-phone').value = m.phone || ''; document.getElementById('backup-email').value = m.email || ''; document.getElementById('credit-limit').value = m.creditLimit || 5000;
-                const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port;
-                startNewBill(true); refreshCustomerDatalist(); calcEmi(); renderStock(); refreshBackupBadge();
+                const s = loadShop(); document.getElementById('shop-name').value=s.name; document.getElementById('shop-phone').value=s.phone; document.getElementById('shop-gstin').value=s.gstin; document.getElementById('shop-upi').value=s.upi||''; document.getElementById('shop-upi-name').value=s.upiName||s.name; document.getElementById('shop-address').value=s.address; document.getElementById('shop-note').value=s.note;
+                const m = loadMeta(); document.getElementById('backup-phone').value=m.phone||''; document.getElementById('backup-email').value=m.email||''; document.getElementById('credit-limit').value=m.creditLimit||5000;
+                const w = loadWifi(); document.getElementById('wifi-ip').value=w.ip; document.getElementById('wifi-port').value=w.port;
+                startNewBill(true); refreshCustomerDatalist(); calcEmi(); renderStock();
               })();
             </script>
           </body>
@@ -898,8 +771,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 8
-              versionName "3.1"
+              versionCode 9
+              versionName "3.2"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -950,7 +823,9 @@ jobs:
                   android:authorities="${applicationId}.fileprovider"
                   android:exported="false"
                   android:grantUriPermissions="true">
-                <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/file_paths" />
               </provider>
             </application>
           </manifest>
@@ -1040,7 +915,7 @@ jobs:
                           try {
                               val e = tts
                               if (e != null && ttsReady) {
-                                  e.setSpeechRate(0.92f); e.setPitch(1.05f)
+                                  e.setSpeechRate(0.95f); e.setPitch(1.0f)
                                   val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
                                   e.speak(msg, TextToSpeech.QUEUE_FLUSH, params, "sai_pay")
                               }
@@ -1065,7 +940,7 @@ jobs:
                   try {
                       val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                           putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
                           putExtra(RecognizerIntent.EXTRA_PROMPT, "Order bolein: e.g. 2 chai 1 samosa cash")
                       }
                       startActivityForResult(intent, REQ_VOICE)
@@ -1149,6 +1024,18 @@ jobs:
 
               inner class ShareBridge {
                   @JavascriptInterface
+                  fun shareText(text: String) {
+                      runOnUiThread {
+                          try {
+                              val intent = Intent(Intent.ACTION_SEND).apply {
+                                  type = "text/plain"
+                                  putExtra(Intent.EXTRA_TEXT, text)
+                              }
+                              startActivity(Intent.createChooser(intent, "Share Reminder"))
+                          } catch (_: Exception) {}
+                      }
+                  }
+                  @JavascriptInterface
                   fun shareJpgBase64(fileName: String, base64Jpg: String) {
                       runOnUiThread {
                           try {
@@ -1182,8 +1069,11 @@ jobs:
                   setContentView(R.layout.activity_main)
                   tts = TextToSpeech(this) { st ->
                       if (st == TextToSpeech.SUCCESS) {
-                          val r = tts?.setLanguage(Locale("en", "IN"))
-                          if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts?.language = Locale.US
+                          val rHi = tts?.setLanguage(Locale("hi", "IN"))
+                          if (rHi == TextToSpeech.LANG_MISSING_DATA || rHi == TextToSpeech.LANG_NOT_SUPPORTED) {
+                              val rEn = tts?.setLanguage(Locale("en", "IN"))
+                              if (rEn == TextToSpeech.LANG_MISSING_DATA || rEn == TextToSpeech.LANG_NOT_SUPPORTED) tts?.language = Locale.US
+                          }
                           ttsReady = true
                       }
                   }
@@ -1248,13 +1138,6 @@ jobs:
               r = sq.resize((sz, sz), Image.Resampling.LANCZOS)
               r.save(f"{out_dir}/ic_launcher.png", "PNG")
               r.save(f"{out_dir}/ic_launcher_round.png", "PNG")
-              r.save(f"{out_dir}/ic_launcher_foreground.png", "PNG")
-              Image.new("RGB", (sz, sz), r.getpixel((0, 0))).save(f"{out_dir}/ic_launcher_background.png", "PNG")
-          ad_dir = "android_build/app/src/main/res/mipmap-anydpi-v26"
-          os.makedirs(ad_dir, exist_ok=True)
-          for fname in ("ic_launcher.xml", "ic_launcher_round.xml"):
-              with open(f"{ad_dir}/{fname}", "w") as f:
-                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@mipmap/ic_launcher_background"/>\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
           PYEOF
           elif python3 -c "from PIL import Image, ImageDraw" >/dev/null 2>&1; then
             python3 - << 'PYEOF'
@@ -1263,10 +1146,9 @@ jobs:
           for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
               out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
               os.makedirs(out_dir, exist_ok=True)
-              img = Image.new("RGB", (sz, sz), "#050914")
+              img = Image.new("RGB", (sz, sz), "#00e5ff")
               draw = ImageDraw.Draw(img)
-              draw.rectangle([0, 0, sz, sz], fill="#00e5ff")
-              draw.rounded_rectangle([sz//6, sz//6, sz - sz//6, sz - sz//6], radius=max(6, sz//6), fill="#050914")
+              draw.rounded_rectangle([sz//10, sz//10, sz - sz//10, sz - sz//10], radius=max(6, sz//5), fill="#050914")
               img.save(f"{out_dir}/ic_launcher.png", "PNG")
               img.save(f"{out_dir}/ic_launcher_round.png", "PNG")
           PYEOF
