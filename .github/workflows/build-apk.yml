@@ -52,7 +52,7 @@ jobs:
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Future Calculator v3.3</title>
+            <title>Future Calculator v3.4</title>
             <style>
               :root {
                 --bg: #050914; --card: rgba(15, 25, 48, 0.94); --card-2: #081122; --text: #f8fafc;
@@ -146,7 +146,7 @@ jobs:
           <body>
             <header>
               <div class="brand-wrap">
-                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.3</span></div>
+                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.4</span></div>
                 <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
@@ -182,14 +182,14 @@ jobs:
               <section id="tab-billing" class="panel">
                 <div class="card">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong>Voice Order & Quick Menu</strong>
+                    <strong>Voice Auto-Bill & Quick Menu</strong>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button class="btn-sm btn-voice" onclick="startVoiceOrder()">🎤 Bolkar Bill</button>
                       <button class="btn-sm" onclick="duplicateLastBill()">Copy Last Bill</button>
                       <button class="btn-sm" onclick="clearAllMenu()">Clear Menu</button>
                     </div>
                   </div>
-                  <div id="voice-status" style="font-size:11px;color:#c4b5fd;margin-top:4px;">Tip: "2 chai biscuit cash" ya "2 chai udhaar" bolein.</div>
+                  <div id="voice-status" style="font-size:11px;color:#c4b5fd;margin-top:4px;">Bolein: "Naam Rahul, number 9876543210, 2 chai 4 biscuit 6 samosa bill bana do"</div>
                   <div id="menu-grid" class="menu-grid"></div>
                   <div id="combo-bar" class="combo-bar">
                     <span id="combo-text">Smart Combo</span>
@@ -425,7 +425,7 @@ jobs:
             <div id="toast" class="toast"></div>
 
             <script>
-              const K_BILLS = 'sai_v33_bills', K_TRASH = 'sai_v33_trash', K_SHOP = 'sai_v33_shop', K_WIFI = 'sai_v33_wifi', K_MENU = 'sai_v33_menu', K_STOCK = 'sai_v33_stock', K_HELD = 'sai_v33_held', K_META = 'sai_v33_meta';
+              const K_BILLS = 'sai_v34_bills', K_TRASH = 'sai_v34_trash', K_SHOP = 'sai_v34_shop', K_WIFI = 'sai_v34_wifi', K_MENU = 'sai_v34_menu', K_STOCK = 'sai_v34_stock', K_HELD = 'sai_v34_held', K_META = 'sai_v34_meta';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null, lastSnapshot = null, undoTimer = null;
 
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
@@ -470,8 +470,7 @@ jobs:
               }
               function renderComboBar() {
                 const hasChai = currentItems.some(x => x.name.toLowerCase().includes('chai'));
-                const menu = loadMenu();
-                const bar = document.getElementById('combo-bar');
+                const menu = loadMenu(); const bar = document.getElementById('combo-bar');
                 if (!hasChai) { bar.classList.remove('show'); return; }
                 const sug = menu.filter(m => /samosa|biscuit|bun|pakora/i.test(m.name)).slice(0, 3);
                 if (!sug.length) { bar.classList.remove('show'); return; }
@@ -490,34 +489,77 @@ jobs:
                 return ok;
               }
               function startVoiceOrder() {
-                document.getElementById('voice-status').textContent = 'Sun raha hoon... boliye (e.g. "2 chai biscuit cash")';
+                document.getElementById('voice-status').textContent = 'Sun raha hoon... boliye (naam, number, items)';
                 try { if (window.AndroidVoice && window.AndroidVoice.listen) { window.AndroidVoice.listen(); return; } } catch {}
                 showToast('Voice mic APK ke andar kaam karta hai');
               }
+              function wordsToDigits(str) {
+                const map = { zero:'0', shunya:'0', ek:'1', one:'1', do:'2', two:'2', teen:'3', three:'3', char:'4', four:'4', paanch:'5', panch:'5', five:'5', chhe:'6', che:'6', six:'6', saat:'7', seven:'7', aath:'8', eight:'8', nau:'9', nine:'9' };
+                return str.replace(/\b(zero|shunya|ek|one|do|two|teen|three|char|four|paanch|panch|five|chhe|che|six|saat|seven|aath|eight|nau|nine)\b/gi, m => map[m.toLowerCase()] || m);
+              }
               window.onVoiceOrderResult = function(transcript) {
-                const txt = String(transcript || '').trim();
-                if (!txt) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi.'; return; }
-                document.getElementById('voice-status').textContent = 'Sunaa: "' + txt + '"';
-                pushUndo('Voice order');
-                const lower = txt.toLowerCase(); const menu = loadMenu(); let added = 0;
-                const wordsMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5, chhe:6, six:6 };
-                for (const item of menu) {
-                  const nm = item.name.toLowerCase();
-                  if (lower.includes(nm)) {
-                    const m = lower.match(new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five|chhe|six)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-                    const qty = m ? (parseInt(m[1], 10) || wordsMap[m[1]] || 1) : 1;
-                    const ex = currentItems.find(x => x.name.toLowerCase() === nm);
-                    if (ex) ex.qty += qty; else currentItems.push({ name: item.name, qty, rate: Number(item.rate) });
-                    added++;
+                const raw = String(transcript || '').trim();
+                if (!raw) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi.'; return; }
+                document.getElementById('voice-status').textContent = 'Sunaa: "' + raw + '"';
+                pushUndo('Voice auto-bill');
+
+                const norm = wordsToDigits(raw.toLowerCase());
+                // 1) Phone number (7-12 digits, avoiding item quantities)
+                const phoneMatch = norm.match(/(?:number|mobile|phone|mo\.?|नंबर|मोबाइल|फ़ोन)?\s*[:\-]?\s*(\d[\d\s\-]{6,13}\d)/i);
+                if (phoneMatch) {
+                  const digits = phoneMatch[1].replace(/\D/g, '');
+                  if (digits.length >= 7) document.getElementById('cust-phone').value = digits.slice(0, 12);
+                }
+
+                // 2) Customer name
+                const nameMatch = raw.match(/(?:naam|name|customer|इनका नाम|नाम)\s+(?:hai\s+|likh\s*lo\s+|likho\s+)?([A-Za-z\u0900-\u097F]{2,20})/i);
+                if (nameMatch) {
+                  const candidate = nameMatch[1].trim();
+                  if (!/^(chai|coffee|samosa|biscuit|number|mobile|phone|bill|udhaar|cash)$/i.test(candidate)) {
+                    document.getElementById('cust-name').value = candidate;
                   }
                 }
-                if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('pending')) document.getElementById('inv-status').value = 'Pending';
-                else if (lower.includes('paid')) document.getElementById('inv-status').value = 'Paid';
-                if (lower.includes('qr') || lower.includes('upi') || lower.includes('online')) document.getElementById('pay-mode').value = 'qr';
-                else if (lower.includes('cash')) document.getElementById('pay-mode').value = 'cash';
+
+                // 3) Items + qty
+                const menu = loadMenu();
+                const aliases = {
+                  chai: ['chai', 'चाय', 'tea'],
+                  coffee: ['coffee', 'कॉफी', 'कौफी'],
+                  samosa: ['samosa', 'समोसा', 'समोसे'],
+                  biscuit: ['biscuit', 'बिस्कुट', 'बिस्किट']
+                };
+                let added = 0;
+                for (const item of menu) {
+                  const base = item.name.toLowerCase();
+                  const keys = [base, ...(aliases[base] || [])];
+                  for (const k of keys) {
+                    const escK = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const m = norm.match(new RegExp('(\\d+)\\s+' + escK));
+                    if (m) {
+                      const qty = Math.max(1, parseInt(m[1], 10) || 1);
+                      const ex = currentItems.find(x => x.name.toLowerCase() === base);
+                      if (ex) ex.qty += qty; else currentItems.push({ name: item.name, qty, rate: Number(item.rate) });
+                      added++;
+                      break;
+                    }
+                    if (norm.includes(k) && !added) {
+                      const ex = currentItems.find(x => x.name.toLowerCase() === base);
+                      if (ex) ex.qty += 1; else currentItems.push({ name: item.name, qty: 1, rate: Number(item.rate) });
+                      added++;
+                      break;
+                    }
+                  }
+                }
+
+                if (/udhaar|udhar|pending|बाकी|उधार/.test(norm)) document.getElementById('inv-status').value = 'Pending';
+                else if (/paid|cash|कैश/.test(norm)) document.getElementById('inv-status').value = 'Paid';
+                if (/qr|upi|online/.test(norm)) document.getElementById('pay-mode').value = 'qr';
+
                 onPayModeChange(); renderItems();
-                if (added > 0) { showToast(`Added ${added} item(s)`); speakLoud(`Total ${getTotals().grand.toFixed(0)} rupaye`); }
-                else showToast('Menu item match nahi hua: ' + txt);
+                const shouldSave = /bill bana do|save bill|बिल बना दो|सेव करो/.test(norm) && currentItems.length > 0;
+                if (shouldSave) { saveBill(); speakLoud(`Bill saved for ${document.getElementById('cust-name').value || 'customer'}. Total ${getTotals().grand.toFixed(0)} rupaye.`); }
+                else if (added > 0) { showToast(`Filled ${added} item(s)`); speakLoud(`Total ${getTotals().grand.toFixed(0)} rupaye`); }
+                else showToast('Details parse nahi ho payi: ' + raw);
               };
 
               function loadStock() { return loadJson(K_STOCK, []); }
@@ -727,7 +769,7 @@ jobs:
                 }
                 return canvas.toDataURL('image/jpeg', 0.95).split(',')[1] || '';
               }
-              function buildBillText(bill) { const pb = getPaymentBreakdown(bill); return `${loadShop().name} | ${bill.invNo}\nTotal: Rs.${pb.total.toFixed(2)} | Cash/Jama: Rs.${pb.cash.toFixed(2)} | Pending: Rs.${pb.balance.toFixed(2)}`; }
+              function buildBillText(bill) { const pb = getPaymentBreakdown(bill); return `${loadShop().name} | ${bill.invNo}\nCustomer: ${bill.customerName} (${bill.customerPhone||''})\nTotal: Rs.${pb.total.toFixed(2)} | Cash/Jama: Rs.${pb.cash.toFixed(2)} | Pending: Rs.${pb.balance.toFixed(2)}`; }
               function confirmVoiceReceived() { if (!activePreviewBill) return; const pb = getPaymentBreakdown(activePreviewBill); const spoken = pb.balance > 0 ? `Kul bill ${pb.total.toFixed(0)} rupaye. ${pb.cash.toFixed(0)} rupaye jama, aur ${pb.balance.toFixed(0)} rupaye baaki hain.` : `Payment of ${pb.total.toFixed(0)} rupees received. Thank you!`; const ok = speakLoud(spoken); showToast(ok ? 'Voice alert played' : 'Voice ready ho raha hai'); }
               function setPreviewMode(mode) { if (!activePreviewBill) return; activePreviewBill.paymentMode = mode; ['cash','qr','split'].forEach(m => document.getElementById('chip-' + m).classList.toggle('active', mode === m)); const html = buildInvoiceHtml(activePreviewBill); document.getElementById('preview-content').innerHTML = html; document.getElementById('print-sheet').innerHTML = html; }
               function syncPreviewFormat() { const fmt = document.getElementById('preview-format').value || 'a4'; document.getElementById('print-format').value = fmt; if (activePreviewBill) activePreviewBill.format = fmt; document.getElementById('print-sheet').className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4'); }
@@ -744,8 +786,8 @@ jobs:
 
               function buildBackupPayload() { return JSON.stringify({ meta: loadMeta(), shop: loadShop(), menu: loadMenu(), stock: loadStock(), bills: loadBills(), trash: loadTrash(), savedAt: new Date().toISOString() }, null, 2); }
               function exportBackup() { shareTextSafe(buildBackupPayload()); }
-              function downloadBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; const blob = new Blob([buildBackupPayload()],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`sai-v33-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
-              function shareBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; try { window.AndroidShare.shareTextFile(`sai-v33-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
+              function downloadBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; const blob = new Blob([buildBackupPayload()],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=`sai-v34-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
+              function shareBackupFile() { const ph = (loadMeta().phone||'backup').replace(/[^0-9]/g,'')||'backup'; try { window.AndroidShare.shareTextFile(`sai-v34-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display==='none'?'block':'none'; }
               function importBackup() { try { const p = JSON.parse(document.getElementById('import-json').value); if (Array.isArray(p.bills)) saveBillsList(p.bills); else if (Array.isArray(p)) saveBillsList(p); if (Array.isArray(p.trash)) saveTrashList(p.trash); if (Array.isArray(p.menu)) saveMenuList(p.menu); if (Array.isArray(p.stock)) saveStockList(p.stock); if (p.shop) saveJson(K_SHOP,p.shop); if (p.meta) saveJson(K_META,p.meta); renderHistory(); renderMenu(); renderStock(); showToast('Restored'); } catch { showToast('Invalid JSON'); } }
 
@@ -796,8 +838,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 10
-              versionName "3.3"
+              versionCode 11
+              versionName "3.4"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -978,7 +1020,7 @@ jobs:
                       val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                           putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                           putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
-                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Order bolein: e.g. 2 chai biscuit cash")
+                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Naam, number, items bolein")
                       }
                       startActivityForResult(intent, REQ_VOICE)
                   } catch (_: Exception) {}
@@ -1154,7 +1196,12 @@ jobs:
 
           rm -rf android_build/app/src/main/res/mipmap-anydpi-v26
           ICON_SRC=$(find . -maxdepth 3 -iname "icon.png" -not -path "./android_build/*" | head -n 1)
-          if [ -n "$ICON_SRC" ] && python3 -c "from PIL import Image" >/dev/null 2>&1; then
+          echo "ICON_SRC=$ICON_SRC"
+          if [ -z "$ICON_SRC" ]; then
+            echo "ERROR: icon.png not found in repository root."
+            exit 1
+          fi
+          if python3 -c "from PIL import Image" >/dev/null 2>&1; then
             ICON_SRC="$ICON_SRC" python3 - << 'PYEOF'
           from PIL import Image
           import os
@@ -1171,25 +1218,9 @@ jobs:
               r.save(f"{out_dir}/ic_launcher.png", "PNG")
               r.save(f"{out_dir}/ic_launcher_round.png", "PNG")
           PYEOF
-          elif python3 -c "from PIL import Image, ImageDraw" >/dev/null 2>&1; then
-            python3 - << 'PYEOF'
-          from PIL import Image, ImageDraw
-          import os
-          for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
-              out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
-              os.makedirs(out_dir, exist_ok=True)
-              img = Image.new("RGB", (sz, sz), "#00e5ff")
-              draw = ImageDraw.Draw(img)
-              draw.rounded_rectangle([sz//10, sz//10, sz - sz//10, sz - sz//10], radius=max(6, sz//5), fill="#050914")
-              img.save(f"{out_dir}/ic_launcher.png", "PNG")
-              img.save(f"{out_dir}/ic_launcher_round.png", "PNG")
-          PYEOF
           else
-            for d in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-              folder="${d%%:*}"; out_dir="android_build/app/src/main/res/mipmap-${folder}"; mkdir -p "$out_dir"
-              printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc`\xf8\xcf\xc0\x00\x00\x03\x01\x01\x00\x18\xdd\x8d\xb0\x00\x00\x00\x00IEND\xaeB`\x82' > "$out_dir/ic_launcher.png"
-              cp "$out_dir/ic_launcher.png" "$out_dir/ic_launcher_round.png"
-            done
+            echo "ERROR: Pillow (PIL) not available to resize icon.png"
+            exit 1
           fi
 
           cd android_build
