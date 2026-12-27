@@ -52,16 +52,16 @@ jobs:
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Future Calculator & Billing</title>
+            <title>Future Calculator v3.0</title>
             <style>
               :root {
                 --bg: #050914; --card: rgba(15, 25, 48, 0.94); --card-2: #081122; --text: #f8fafc;
                 --muted: #94a3b8; --accent: #00e5ff; --accent-2: #10b981; --warn: #f59e0b; --danger: #ef4444; --border: rgba(56, 189, 248, 0.24);
               }
               * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); }
+              body { margin: 0; background: radial-gradient(circle at top, #0c1d3a 0%, var(--bg) 60%); color: var(--text); padding-bottom: 40px; }
               header {
-                position: sticky; top: 0; z-index: 10; background: rgba(5, 9, 20, 0.94); backdrop-filter: blur(10px);
+                position: sticky; top: 0; z-index: 10; background: rgba(5, 9, 20, 0.95); backdrop-filter: blur(10px);
                 border-bottom: 1px solid var(--border); padding: 12px 14px;
                 display: flex; justify-content: space-between; align-items: center; gap: 8px;
               }
@@ -69,33 +69,35 @@ jobs:
               .brand { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
               .brand span { color: var(--accent); }
               .sub-brand { font-size: 11px; color: #7dd3fc; font-weight: 600; }
-              .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px 14px 0; max-width: 920px; margin: 0 auto; }
-              .tab-btn { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 13px; }
+              .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 14px 0; max-width: 960px; margin: 0 auto; }
+              .tab-btn { padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 12px; }
               .tab-btn.active { background: linear-gradient(135deg, #00e5ff, #3b82f6); color: #04101c; border-color: transparent; }
-              main { padding: 14px; max-width: 920px; margin: 0 auto; }
+              main { padding: 12px 14px; max-width: 960px; margin: 0 auto; }
               .panel { display: none; }
               .panel.active { display: block; }
-              .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-              .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-              .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+              .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
+              .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; }
+              .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+              @media(min-width:600px){ .stats-grid { grid-template-columns: repeat(4, 1fr); } .tabs { grid-template-columns: repeat(5, 1fr); } }
               .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
               .stat-box .k { font-size: 11px; color: var(--muted); }
               .stat-box .v { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 3px; }
-              label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-              input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; }
-              button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; }
+              label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+              input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; }
+              button { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; font-size: 13px; }
               .btn-primary { background: linear-gradient(135deg, #00e5ff, #0284c7); color: #04101c; border-color: transparent; }
               .btn-success { background: linear-gradient(135deg, #22c55e, #059669); color: #041b0d; border-color: transparent; }
               .btn-warn { background: linear-gradient(135deg, #fbbf24, #d97706); color: #1f1400; border-color: transparent; }
               .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-              .btn-sm { padding: 6px 9px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
-              .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; color: #f8fafc; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+              .btn-voice { background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; border-color: transparent; }
+              .btn-sm { padding: 5px 8px; font-size: 11px; margin-right: 4px; margin-bottom: 4px; }
+              .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; color: #f8fafc; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; max-width: 92vw; text-align: center; }
               .toast.show { opacity: 1; }
               .calc-display { background: linear-gradient(180deg, #060d1c, #0d1a33); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: right; margin-bottom: 10px; }
               .calc-expr { font-size: 13px; color: #7dd3fc; min-height: 18px; word-break: break-all; }
               .calc-val { font-size: 34px; font-weight: 900; margin-top: 4px; word-break: break-all; color: #fff; }
               .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-              .calc-grid button { padding: 16px; font-size: 18px; border-radius: 12px; }
+              .calc-grid button { padding: 15px; font-size: 18px; border-radius: 12px; }
               .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
               .menu-tile { position: relative; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); }
               .menu-del { position: absolute; top: 6px; right: 6px; padding: 2px 6px; font-size: 11px; border-radius: 8px; background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
@@ -103,27 +105,29 @@ jobs:
               .menu-click .m-name { font-size: 13px; font-weight: 800; color: #fff; }
               .menu-click .m-rate { font-size: 12px; color: var(--accent); margin-top: 2px; }
               table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-              th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; font-size: 13px; vertical-align: top; }
+              th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; font-size: 12px; vertical-align: top; }
               th { color: var(--muted); font-weight: 700; }
               .right { text-align: right; }
-              .totals { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 14px; }
+              .totals { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-size: 13px; }
               .grand { font-size: 18px; font-weight: 900; color: #34d399; }
-              .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-              .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); font-size: 11px; color: #7dd3fc; font-weight: 700; }
+              .actions-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+              .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.14); font-size: 10px; color: #7dd3fc; font-weight: 700; }
               .pill.paid { background: rgba(34,197,94,0.18); color: #86efac; }
               .pill.due { background: rgba(245,158,11,0.18); color: #fcd34d; }
-              .emi-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+              .pill.low { background: rgba(239,68,68,0.22); color: #fca5a5; }
+              .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+              .emi-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; margin-top: 12px; }
               .emi-stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-              .emi-stat .val { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+              .emi-stat .val { font-size: 19px; font-weight: 800; color: var(--accent); margin-top: 4px; }
               .preview-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.94); padding: 16px; overflow: auto; }
               .preview-overlay.open { display: block; }
-              .preview-card { background: #fff; color: #000; border-radius: 14px; padding: 16px; max-width: 720px; margin: 0 auto; }
+              .preview-card { background: #fff; color: #000; border-radius: 14px; padding: 14px; max-width: 720px; margin: 0 auto; }
               .wifi-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-top: 12px; color: #0f172a; }
               .wifi-box label { color: #334155; }
               .wifi-box input { background: #fff; color: #0f172a; border-color: #cbd5e1; }
-              .qr-box { margin-top: 12px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; display: flex; align-items: center; gap: 12px; background: #f8fafc; color: #0f172a; }
-              .mode-bar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
-              .mode-chip { padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
+              .qr-box { margin-top: 10px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; display: flex; align-items: center; gap: 12px; background: #f8fafc; color: #0f172a; }
+              .mode-bar { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+              .mode-chip { padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
               .mode-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
               .print-sheet { display: none; }
               @media print {
@@ -138,18 +142,22 @@ jobs:
           <body>
             <header>
               <div class="brand-wrap">
-                <div class="brand">Future <span>Calculator</span> <span class="pill">SAI Billing</span></div>
+                <div class="brand">Future <span>Calculator</span> <span class="pill">v3.0</span></div>
                 <div class="sub-brand">Super Abhishek Intelligence</div>
               </div>
               <button class="btn-sm btn-primary" onclick="switchTab('billing')">+ New Bill</button>
             </header>
+
             <div class="tabs">
-              <button class="tab-btn active" data-tab="calc" onclick="switchTab('calc')">1. Calculator</button>
-              <button class="tab-btn" data-tab="billing" onclick="switchTab('billing')">2. Billing / Print</button>
-              <button class="tab-btn" data-tab="history" onclick="switchTab('history')">3. Saved Bills & History</button>
-              <button class="tab-btn" data-tab="emi" onclick="switchTab('emi')">4. EMI / Loan</button>
+              <button class="tab-btn active" data-tab="calc" onclick="switchTab('calc')">1. Calc</button>
+              <button class="tab-btn" data-tab="billing" onclick="switchTab('billing')">2. Billing</button>
+              <button class="tab-btn" data-tab="history" onclick="switchTab('history')">3. History</button>
+              <button class="tab-btn" data-tab="emi" onclick="switchTab('emi')">4. EMI</button>
+              <button class="tab-btn" data-tab="stock" onclick="switchTab('stock')">5. Stock</button>
             </div>
+
             <main>
+              <!-- 1. CALCULATOR -->
               <section id="tab-calc" class="panel active">
                 <div class="card">
                   <div class="calc-display">
@@ -161,51 +169,74 @@ jobs:
                     <button onclick="calcAppend('7')">7</button><button onclick="calcAppend('8')">8</button><button onclick="calcAppend('9')">9</button><button class="btn-primary" onclick="calcAppend('*')">×</button>
                     <button onclick="calcAppend('4')">4</button><button onclick="calcAppend('5')">5</button><button onclick="calcAppend('6')">6</button><button class="btn-primary" onclick="calcAppend('-')">−</button>
                     <button onclick="calcAppend('1')">1</button><button onclick="calcAppend('2')">2</button><button onclick="calcAppend('3')">3</button><button class="btn-primary" onclick="calcAppend('+')">+</button>
-                    <button onclick="calcAppend('0')">0</button><button onclick="calcAppend('.')">.</button><button class="btn-success" onclick="calcEquals()">=</button><button onclick="sendResultToBill()">To Bill</button>
+                    <button onclick="calcAppend('0')">0</button><button onclick="calcAppend('.')">.</button><button class="btn-success" onclick="calcEquals()">=</button><button class="btn-warn" onclick="sendResultToBill()">To Bill</button>
                   </div>
                 </div>
               </section>
+
+              <!-- 2. BILLING -->
               <section id="tab-billing" class="panel">
                 <div class="card">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong>Quick Rate Menu (Optional)</strong>
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                      <span class="pill">Tap = +1 Qty</span>
-                      <button class="btn-sm" onclick="clearAllMenu()">Clear All</button>
+                    <strong>Voice Order & Quick Menu</strong>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button class="btn-sm btn-voice" onclick="startVoiceOrder()">🎤 Bolkar Bill</button>
+                      <button class="btn-sm" onclick="clearAllMenu()">Clear Menu</button>
                     </div>
                   </div>
+                  <div id="voice-status" style="font-size:11px;color:#c4b5fd;margin-top:4px;">Tip: "2 chai 1 samosa cash" ya "2 chai udhaar" bolein.</div>
                   <div id="menu-grid" class="menu-grid"></div>
                   <div class="row" style="margin-top:10px;">
                     <div><label>Menu Item Name</label><input id="menu-name" placeholder="e.g. Chai / Coffee" /></div>
                     <div><label>Rate (₹)</label><input id="menu-rate" type="number" min="0" step="any" placeholder="20" /></div>
-                    <div style="display:flex; align-items:flex-end;"><button class="btn-sm btn-success" style="width:100%;padding:10px;" onclick="saveMenuItem()">Save Rate</button></div>
+                    <div style="display:flex; align-items:flex-end;"><button class="btn-sm btn-success" style="width:100%;padding:9px;" onclick="saveMenuItem()">+ Save Rate</button></div>
                   </div>
                 </div>
+
                 <div class="card">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong>Invoice Details</strong><span id="editing-badge" class="pill">New Bill</span>
+                    <strong>Invoice Details</strong>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                      <span id="editing-badge" class="pill">New Bill</span>
+                      <button class="btn-sm btn-warn" onclick="holdCurrentBill()">Hold Bill</button>
+                    </div>
                   </div>
-                  <div class="row" style="margin-top:10px;">
+                  <div id="held-bills-bar" class="chip-row"></div>
+                  <div class="row" style="margin-top:9px;">
                     <div><label>Invoice No.</label><input id="inv-no" /></div>
                     <div><label>Date</label><input id="inv-date" type="date" /></div>
                     <div><label>Customer Name</label><input id="cust-name" list="cust-datalist" oninput="autofillCustomer()" /><datalist id="cust-datalist"></datalist></div>
                     <div><label>Customer Phone</label><input id="cust-phone" /></div>
-                    <div><label>Status</label><select id="inv-status"><option value="Paid">Paid</option><option value="Pending">Pending (Udhaar)</option></select></div>
-                    <div><label>Payment Mode</label><select id="pay-mode"><option value="cash">Cash (No QR)</option><option value="qr">Online QR (UPI)</option></select></div>
+                    <div><label>Status</label><select id="inv-status" onchange="onPayModeChange()"><option value="Paid">Paid</option><option value="Pending">Pending (Udhaar)</option></select></div>
+                    <div><label>Payment Mode</label><select id="pay-mode" onchange="onPayModeChange()"><option value="cash">Cash (No QR)</option><option value="qr">Online QR (UPI)</option><option value="split">Split (Cash + UPI)</option></select></div>
+                  </div>
+                  <div id="split-row" class="row" style="margin-top:8px;display:none;">
+                    <div><label>Cash Paid (₹)</label><input id="split-cash" type="number" min="0" step="any" value="0" /></div>
+                    <div><label>UPI Paid (₹)</label><input id="split-upi" type="number" min="0" step="any" value="0" /></div>
                   </div>
                 </div>
+
                 <div class="card">
-                  <strong>Custom / Manual Items</strong>
-                  <div class="row" style="margin-top:10px;">
+                  <strong>Bill Items</strong>
+                  <div class="row" style="margin-top:8px;">
                     <div><label>Item Name</label><input id="item-name" placeholder="Any custom item / service" /></div>
                     <div><label>Qty</label><input id="item-qty" type="number" min="0.01" step="any" value="1" /></div>
                     <div><label>Rate (₹)</label><input id="item-rate" type="number" min="0" step="any" placeholder="0" /></div>
-                    <div style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" onclick="addItem()">+ Add Item</button></div>
+                    <div style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" onclick="addItem()">+ Add</button></div>
                   </div>
-                  <table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th><th></th></tr></thead><tbody id="items-body"></tbody></table>
-                  <div class="row" style="margin-top:12px;">
-                    <div><label>Discount (₹)</label><input id="inv-discount" type="number" min="0" step="any" value="0" oninput="renderTotals()" /></div>
-                    <div><label>GST (%)</label><select id="inv-gst" onchange="renderTotals()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+                  <table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th><th></th></tr></thead><tbody id="items-body"></tbody></table>
+                  <div class="row" style="margin-top:10px;">
+                    <div>
+                      <label>Discount (₹)</label>
+                      <input id="inv-discount" type="number" min="0" step="any" value="0" oninput="renderTotals()" />
+                      <div class="chip-row">
+                        <button class="btn-sm" onclick="quickDisc(10)">₹10</button>
+                        <button class="btn-sm" onclick="quickDisc(50)">₹50</button>
+                        <button class="btn-sm" onclick="quickDiscPct(5)">5%</button>
+                        <button class="btn-sm" onclick="applyRoundOff()">Round Off</button>
+                      </div>
+                    </div>
+                    <div><label>GST (%)</label><select id="inv-gst" onchange="renderTotals()"><option value="0" selected>0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></div>
                     <div><label>Print Format</label><select id="print-format"><option value="a4">A4 Tally Bill</option><option value="thermal">80mm Thermal Slip</option></select></div>
                   </div>
                   <div class="totals">
@@ -215,59 +246,70 @@ jobs:
                     <div class="grand">Grand Total: ₹<span id="sum-grand">0.00</span></div>
                   </div>
                   <div class="actions-bar">
-                    <button class="btn-success" onclick="saveBill()">Save Bill</button>
-                    <button class="btn-primary" onclick="openCurrentPreview()">Preview & Share</button>
-                    <button onclick="startNewBill()">Reset / New</button>
+                    <button class="btn-success" onclick="saveBill()">Save Bill (Auto Stock −)</button>
+                    <button class="btn-primary" onclick="openCurrentPreview()">Preview / QR / Print</button>
+                    <button onclick="startNewBill()">Reset</button>
                   </div>
                 </div>
               </section>
+
+              <!-- 3. HISTORY & KHATA -->
               <section id="tab-history" class="panel">
                 <div class="stats-grid">
                   <div class="stat-box"><div class="k">Total Bills</div><div id="st-count" class="v">0</div></div>
                   <div class="stat-box"><div class="k">Revenue</div><div id="st-rev" class="v">₹0</div></div>
                   <div class="stat-box"><div class="k">Udhaar Due</div><div id="st-due" class="v">₹0</div></div>
+                  <div class="stat-box"><div class="k">Today Cash / UPI</div><div id="st-today" class="v">₹0 / ₹0</div></div>
                 </div>
+
                 <div class="card">
-                  <div class="row">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <strong>Saved Bills & Udhaar Khata</strong>
+                    <button class="btn-sm btn-warn" onclick="copyDayEndReport()">Day-End Z-Report</button>
+                  </div>
+                  <div class="row" style="margin-top:8px;">
                     <div><label>Search Bill / Customer / Phone</label><input id="history-search" oninput="renderHistory()" /></div>
                     <div><label>Status Filter</label><select id="history-status" onchange="renderHistory()"><option value="all">All</option><option value="Paid">Paid</option><option value="Pending">Pending (Udhaar)</option></select></div>
                   </div>
+                  <table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Due/Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table>
                 </div>
-                <div class="card"><strong>Customer Khata Summary</strong><table><thead><tr><th>Customer</th><th class="right">Bills</th><th class="right">Total</th></tr></thead><tbody id="customer-summary-body"></tbody></table></div>
-                <div class="card"><strong>Saved Bills</strong><table><thead><tr><th>Bill</th><th>Customer</th><th class="right">Total</th><th>Actions</th></tr></thead><tbody id="bills-body"></tbody></table></div>
+
                 <div class="card">
-                  <strong>Phone Backup & Restore (Safe if Phone Breaks)</strong>
-                  <div class="row" style="margin-top:10px;">
-                    <div><label>Backup Mobile Number</label><input id="backup-phone" placeholder="9876543210" oninput="saveBackupPhone()" /></div>
+                  <strong>Backup & Account Info (Phone Break-Proof)</strong>
+                  <div class="row" style="margin-top:8px;">
+                    <div><label>Backup Mobile Number</label><input id="backup-phone" placeholder="9876543210" oninput="saveBackupMeta()" /></div>
+                    <div><label>Owner Mail ID</label><input id="backup-email" placeholder="owner@gmail.com" oninput="saveBackupMeta()" /></div>
                   </div>
                   <div class="actions-bar">
-                    <button class="btn-primary" onclick="exportBackup()">Copy JSON Backup</button>
+                    <button class="btn-primary" onclick="exportBackup()">Copy JSON</button>
                     <button class="btn-success" onclick="downloadBackupFile()">Download .JSON</button>
-                    <button class="btn-warn" onclick="shareBackupFile()">Share Backup File</button>
-                    <button onclick="copySummaryReport()">Copy Summary</button>
+                    <button class="btn-warn" onclick="shareBackupFile()">Share Backup</button>
                     <button onclick="toggleImportBox()">Import Backup</button>
                   </div>
                   <div id="import-box" style="display:none; margin-top:10px;">
-                    <textarea id="import-json" rows="3" placeholder="Paste saved bills JSON here"></textarea>
-                    <div class="actions-bar"><button class="btn-success" onclick="importBackup()">Restore Bills</button></div>
+                    <textarea id="import-json" rows="3" placeholder="Paste saved JSON here"></textarea>
+                    <div class="actions-bar"><button class="btn-success" onclick="importBackup()">Restore All Data</button></div>
                   </div>
                 </div>
+
                 <div class="card">
-                  <strong>Shop / Business Profile & UPI QR</strong>
-                  <div class="row" style="margin-top:10px;">
+                  <strong>Shop Profile & UPI QR</strong>
+                  <div class="row" style="margin-top:8px;">
                     <div><label>Business Name</label><input id="shop-name" /></div>
                     <div><label>Phone</label><input id="shop-phone" /></div>
                     <div><label>GSTIN</label><input id="shop-gstin" /></div>
                   </div>
-                  <div class="row" style="margin-top:10px;">
-                    <div><label>UPI ID (for Online QR)</label><input id="shop-upi" placeholder="example@okaxis" /></div>
+                  <div class="row" style="margin-top:8px;">
+                    <div><label>UPI ID (for QR)</label><input id="shop-upi" placeholder="example@okaxis" /></div>
                     <div><label>UPI Payee Name</label><input id="shop-upi-name" placeholder="SAI Billing" /></div>
                   </div>
-                  <div style="margin-top:10px;"><label>Address</label><textarea id="shop-address" rows="2"></textarea></div>
-                  <div style="margin-top:10px;"><label>Footer Note</label><input id="shop-note" /></div>
+                  <div style="margin-top:8px;"><label>Address</label><textarea id="shop-address" rows="2"></textarea></div>
+                  <div style="margin-top:8px;"><label>Footer Note</label><input id="shop-note" /></div>
                   <div class="actions-bar"><button class="btn-success" onclick="saveShop()">Save Shop Setup</button></div>
                 </div>
               </section>
+
+              <!-- 4. EMI -->
               <section id="tab-emi" class="panel">
                 <div class="card">
                   <strong>EMI / Loan Calculator</strong>
@@ -284,10 +326,41 @@ jobs:
                   <div class="actions-bar"><button class="btn-primary" onclick="sendEmiToBill()">Send EMI Total to Bill</button></div>
                 </div>
               </section>
+
+              <!-- 5. INVENTORY / STOCK -->
+              <section id="tab-stock" class="panel">
+                <div class="stats-grid">
+                  <div class="stat-box"><div class="k">Total Items</div><div id="inv-st-count" class="v">0</div></div>
+                  <div class="stat-box"><div class="k">Low Stock Alert</div><div id="inv-st-low" class="v" style="color:#f87171;">0</div></div>
+                  <div class="stat-box"><div class="k">Near Expiry</div><div id="inv-st-exp" class="v" style="color:#fbbf24;">0</div></div>
+                  <div class="stat-box"><div class="k">Est. Stock Profit</div><div id="inv-st-prof" class="v" style="color:#34d399;">₹0</div></div>
+                </div>
+                <div class="card">
+                  <strong>Add / Update Inventory Item</strong>
+                  <div class="row" style="margin-top:8px;">
+                    <div><label>Item Name</label><input id="stk-name" placeholder="e.g. Milk Packet" /></div>
+                    <div><label>Current Qty</label><input id="stk-qty" type="number" min="0" step="any" placeholder="50" /></div>
+                    <div><label>Low Alert At</label><input id="stk-min" type="number" min="0" step="any" value="5" /></div>
+                    <div><label>Cost Price (₹)</label><input id="stk-cost" type="number" min="0" step="any" placeholder="25" /></div>
+                    <div><label>Sell Price (₹)</label><input id="stk-sell" type="number" min="0" step="any" placeholder="30" /></div>
+                    <div><label>Expiry Date (Opt.)</label><input id="stk-exp" type="date" /></div>
+                  </div>
+                  <div class="actions-bar">
+                    <button class="btn-success" onclick="saveStockItem()">Save Stock Item</button>
+                    <button class="btn-primary" onclick="loadSampleStock()">Demo Data</button>
+                  </div>
+                </div>
+                <div class="card">
+                  <strong>Current Stock List</strong>
+                  <table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Profit/u</th><th>Actions</th></tr></thead><tbody id="stock-body"></tbody></table>
+                </div>
+              </section>
             </main>
+
+            <!-- PREVIEW & PRINT OVERLAY -->
             <div id="preview-overlay" class="preview-overlay">
               <div class="preview-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                   <strong>Print Preview</strong>
                   <select id="preview-format" style="width:auto; background:#f1f5f9; color:#0f172a; border-color:#cbd5e1;" onchange="syncPreviewFormat()">
                     <option value="a4">A4 Tally Bill</option>
@@ -295,14 +368,15 @@ jobs:
                   </select>
                 </div>
                 <div class="mode-bar">
-                  <span style="font-size:12px;font-weight:700;color:#334155;">Payment Mode:</span>
-                  <button id="chip-cash" class="mode-chip active" onclick="setPreviewMode('cash')">Cash (No QR)</button>
-                  <button id="chip-qr" class="mode-chip" onclick="setPreviewMode('qr')">Online QR (UPI)</button>
+                  <span style="font-size:12px;font-weight:700;color:#334155;">Mode:</span>
+                  <button id="chip-cash" class="mode-chip active" onclick="setPreviewMode('cash')">Cash</button>
+                  <button id="chip-qr" class="mode-chip" onclick="setPreviewMode('qr')">Online QR</button>
+                  <button id="chip-split" class="mode-chip" onclick="setPreviewMode('split')">Split</button>
                 </div>
                 <div id="preview-content" style="margin-top:10px;"></div>
                 <div class="wifi-box">
-                  <strong>Wi-Fi / Hotspot & OTG USB Printer</strong>
-                  <div class="row" style="margin-top:8px;">
+                  <strong>Wi-Fi / OTG USB Printer</strong>
+                  <div class="row" style="margin-top:6px;">
                     <div><label>Printer IP</label><input id="wifi-ip" value="192.168.1.100" /></div>
                     <div><label>Port</label><input id="wifi-port" type="number" value="9100" /></div>
                   </div>
@@ -312,10 +386,10 @@ jobs:
                     <button class="btn-primary" onclick="triggerUsbPrint()">USB OTG Print</button>
                   </div>
                 </div>
-                <div class="actions-bar" style="margin-top:14px;">
-                  <button class="btn-primary" onclick="triggerNativePrint()">Print / Save PDF</button>
-                  <button class="btn-success" onclick="shareBillJpg()">Share Bill (JPG)</button>
-                  <button class="btn-warn" onclick="confirmVoiceReceived()">Voice Confirm</button>
+                <div class="actions-bar" style="margin-top:12px;">
+                  <button class="btn-primary" onclick="triggerNativePrint()">Print / PDF</button>
+                  <button class="btn-success" onclick="shareBillJpg()">Share JPG</button>
+                  <button class="btn-warn" onclick="confirmVoiceReceived()">🔊 Voice Confirm</button>
                   <button style="background:#e2e8f0; color:#0f172a;" onclick="copyPreviewText()">Copy Text</button>
                   <button style="background:#0f172a; color:#fff;" onclick="closePreview()">Close</button>
                 </div>
@@ -323,226 +397,361 @@ jobs:
             </div>
             <div id="print-sheet" class="print-sheet"></div>
             <div id="toast" class="toast"></div>
+
             <script>
-              const STORAGE_BILLS = 'sai_future_calc_bills_v1', STORAGE_SHOP = 'sai_future_calc_shop_v1', STORAGE_WIFI = 'sai_future_calc_wifi_v1', STORAGE_MENU = 'sai_future_calc_menu_v1', STORAGE_BACKUP_PHONE = 'sai_future_calc_backup_phone_v1';
+              const K_BILLS = 'sai_v3_bills', K_SHOP = 'sai_v3_shop', K_WIFI = 'sai_v3_wifi', K_MENU = 'sai_v3_menu', K_STOCK = 'sai_v3_stock', K_HELD = 'sai_v3_held', K_META = 'sai_v3_meta';
               let calcExpr = '', currentItems = [], editingBillId = null, activePreviewBill = null;
+
               function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); }
-              function loadShop() { const d = { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!' }; try { return { ...d, ...JSON.parse(localStorage.getItem(STORAGE_SHOP) || '{}') }; } catch { return d; } }
-              function saveShop() { localStorage.setItem(STORAGE_SHOP, JSON.stringify({ name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || document.getElementById('shop-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() })); showToast('Shop & UPI setup saved'); }
-              function loadBackupPhone() { return localStorage.getItem(STORAGE_BACKUP_PHONE) || ''; }
-              function saveBackupPhone() { const v = (document.getElementById('backup-phone').value || '').replace(/[^0-9+]/g, ''); localStorage.setItem(STORAGE_BACKUP_PHONE, v); }
-              function loadWifi() { try { return { ip: '192.168.1.100', port: 9100, ...JSON.parse(localStorage.getItem(STORAGE_WIFI) || '{}') }; } catch { return { ip: '192.168.1.100', port: 9100 }; } }
-              function saveWifi(ip, port) { localStorage.setItem(STORAGE_WIFI, JSON.stringify({ ip, port })); }
+              function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+              function loadJson(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch { return d; } }
+              function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+              function loadShop() { return { name: 'SAI Billing', phone: '', gstin: '', upi: '', upiName: 'SAI Billing', address: '', note: 'Thank you for your business!', ...loadJson(K_SHOP, {}) }; }
+              function saveShop() { saveJson(K_SHOP, { name: document.getElementById('shop-name').value.trim() || 'SAI Billing', phone: document.getElementById('shop-phone').value.trim(), gstin: document.getElementById('shop-gstin').value.trim(), upi: document.getElementById('shop-upi').value.trim(), upiName: document.getElementById('shop-upi-name').value.trim() || 'SAI Billing', address: document.getElementById('shop-address').value.trim(), note: document.getElementById('shop-note').value.trim() }); showToast('Shop setup saved'); }
+              function loadMeta() { return { phone: '', email: '', ...loadJson(K_META, {}) }; }
+              function saveBackupMeta() { saveJson(K_META, { phone: document.getElementById('backup-phone').value.trim(), email: document.getElementById('backup-email').value.trim() }); }
+              function loadWifi() { return { ip: '192.168.1.100', port: 9100, ...loadJson(K_WIFI, {}) }; }
+              function saveWifi(ip, port) { saveJson(K_WIFI, { ip, port }); }
+
               function loadMenu() {
                 const def = [{ name: 'Chai', rate: 20 }, { name: 'Coffee', rate: 50 }, { name: 'Samosa', rate: 15 }, { name: 'Biscuit', rate: 10 }];
-                try { const arr = JSON.parse(localStorage.getItem(STORAGE_MENU) || 'null'); return Array.isArray(arr) ? arr : def; } catch { return def; }
+                const arr = loadJson(K_MENU, null); return Array.isArray(arr) ? arr : def;
               }
-              function saveMenuList(list) { localStorage.setItem(STORAGE_MENU, JSON.stringify(list)); }
+              function saveMenuList(l) { saveJson(K_MENU, l); }
               function saveMenuItem() {
-                const name = (document.getElementById('menu-name').value || '').trim();
+                const name = document.getElementById('menu-name').value.trim();
                 const rate = parseFloat(document.getElementById('menu-rate').value);
-                if (!name || !Number.isFinite(rate) || rate < 0) return showToast('Menu item & rate daalo');
-                const menu = loadMenu();
-                const idx = menu.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-                if (idx >= 0) menu[idx].rate = rate; else menu.push({ name, rate });
-                saveMenuList(menu);
-                document.getElementById('menu-name').value = ''; document.getElementById('menu-rate').value = '';
+                if (!name || !Number.isFinite(rate) || rate < 0) return showToast('Item name & rate daalo');
+                const m = loadMenu(); const idx = m.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+                if (idx >= 0) m[idx].rate = rate; else m.push({ name, rate });
+                saveMenuList(m); document.getElementById('menu-name').value = ''; document.getElementById('menu-rate').value = '';
                 renderMenu(); showToast('Rate saved: ' + name + ' ₹' + rate);
               }
-              function deleteMenuItem(idx) {
-                const menu = loadMenu();
-                menu.splice(idx, 1);
-                saveMenuList(menu);
-                renderMenu(); showToast('Menu item removed');
-              }
-              function clearAllMenu() {
-                saveMenuList([]);
-                renderMenu(); showToast('All menu items cleared');
-              }
+              function deleteMenuItem(i) { const m = loadMenu(); m.splice(i, 1); saveMenuList(m); renderMenu(); showToast('Menu item deleted'); }
+              function clearAllMenu() { saveMenuList([]); renderMenu(); showToast('Menu cleared'); }
               function renderMenu() {
-                const menu = loadMenu();
-                if (!menu.length) { document.getElementById('menu-grid').innerHTML = '<div style="font-size:12px;color:#94a3b8;">No menu items. Add below or use Custom Items.</div>'; return; }
-                document.getElementById('menu-grid').innerHTML = menu.map((m, i) => `<div class="menu-tile"><button class="menu-del" onclick="deleteMenuItem(${i})">×</button><button class="menu-click" onclick="addMenuItemToBill('${esc(m.name)}', ${Number(m.rate)})"><div class="m-name">${esc(m.name)}</div><div class="m-rate">₹${Number(m.rate).toFixed(0)}</div></button></div>`).join('');
+                const m = loadMenu();
+                document.getElementById('menu-grid').innerHTML = m.length
+                  ? m.map((x, i) => `<div class="menu-tile"><button class="menu-del" onclick="deleteMenuItem(${i})">×</button><button class="menu-click" onclick="addMenuItemToBill('${esc(x.name)}', ${Number(x.rate)})"><div class="m-name">${esc(x.name)}</div><div class="m-rate">₹${Number(x.rate).toFixed(0)}</div></button></div>`).join('')
+                  : '<div style="font-size:12px;color:#94a3b8;">No quick menu items.</div>';
               }
               function addMenuItemToBill(name, rate) {
                 const ex = currentItems.find(x => x.name.toLowerCase() === name.toLowerCase() && Number(x.rate) === Number(rate));
                 if (ex) ex.qty += 1; else currentItems.push({ name, qty: 1, rate: Number(rate) });
                 renderItems(); showToast('+1 ' + name);
               }
-              function loadBills() { try { return JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]'); } catch { return []; } }
-              function saveBillsList(list) { localStorage.setItem(STORAGE_BILLS, JSON.stringify(list)); }
-              function switchTab(name) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name)); if (name === 'history') renderHistory(); if (name === 'billing') { refreshCustomerDatalist(); renderMenu(); } if (name === 'emi') calcEmi(); }
+
+              function speakLoud(text) {
+                let ok = false;
+                try { if (window.AndroidVoice && window.AndroidVoice.speak) { ok = window.AndroidVoice.speak(text) === 'ok'; } } catch {}
+                if (!ok && 'speechSynthesis' in window) {
+                  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.94; u.pitch = 1.04; u.volume = 1; window.speechSynthesis.speak(u); ok = true; } catch {}
+                }
+                return ok;
+              }
+              function startVoiceOrder() {
+                document.getElementById('voice-status').textContent = 'Sun raha hoon... boliye (e.g. "2 chai 1 samosa cash")';
+                try {
+                  if (window.AndroidVoice && window.AndroidVoice.listen) { window.AndroidVoice.listen(); return; }
+                } catch {}
+                document.getElementById('voice-status').textContent = 'Voice mic APK ke andar chalega.';
+                showToast('Voice mic APK ke andar kaam karta hai');
+              }
+              window.onVoiceOrderResult = function(transcript) {
+                const txt = String(transcript || '').trim();
+                if (!txt) { document.getElementById('voice-status').textContent = 'Awaaz samajh nahi aayi, dubara bolein.'; return; }
+                document.getElementById('voice-status').textContent = 'Sunaa: "' + txt + '"';
+                const lower = txt.toLowerCase();
+                const menu = loadMenu();
+                let added = 0;
+                const wordsMap = { ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5 };
+                for (const item of menu) {
+                  const nm = item.name.toLowerCase();
+                  if (lower.includes(nm)) {
+                    let qty = 1;
+                    const re = new RegExp('(\\d+|ek|one|do|two|teen|three|char|four|paanch|panch|five)\\s+' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+                    const m = lower.match(re);
+                    if (m) qty = parseInt(m[1], 10) || wordsMap[m[1]] || 1;
+                    const ex = currentItems.find(x => x.name.toLowerCase() === nm);
+                    if (ex) ex.qty += qty; else currentItems.push({ name: item.name, qty, rate: Number(item.rate) });
+                    added++;
+                  }
+                }
+                if (lower.includes('udhaar') || lower.includes('udhar') || lower.includes('credit') || lower.includes('pending')) {
+                  document.getElementById('inv-status').value = 'Pending';
+                } else if (lower.includes('paid') || lower.includes('jama')) {
+                  document.getElementById('inv-status').value = 'Paid';
+                }
+                if (lower.includes('qr') || lower.includes('upi') || lower.includes('online')) document.getElementById('pay-mode').value = 'qr';
+                else if (lower.includes('cash') || lower.includes('nagad')) document.getElementById('pay-mode').value = 'cash';
+                renderItems();
+                const total = getTotals().grand.toFixed(0);
+                if (added > 0) {
+                  showToast(`Added ${added} item(s) • Total ₹${total}`);
+                  speakLoud(`Order updated. Total is ${total} rupees.`);
+                } else {
+                  showToast('Menu item match nahi hua: ' + txt);
+                }
+              };
+
+              function loadStock() { return loadJson(K_STOCK, []); }
+              function saveStockList(l) { saveJson(K_STOCK, l); }
+              function saveStockItem() {
+                const name = document.getElementById('stk-name').value.trim();
+                const qty = parseFloat(document.getElementById('stk-qty').value) || 0;
+                const minQty = parseFloat(document.getElementById('stk-min').value) || 5;
+                const cost = parseFloat(document.getElementById('stk-cost').value) || 0;
+                const sell = parseFloat(document.getElementById('stk-sell').value) || 0;
+                const exp = document.getElementById('stk-exp').value || '';
+                if (!name) return showToast('Item name daalo');
+                const list = loadStock();
+                const idx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+                const obj = { name, qty, minQty, cost, sell, exp };
+                if (idx >= 0) list[idx] = obj; else list.push(obj);
+                saveStockList(list);
+                document.getElementById('stk-name').value = ''; document.getElementById('stk-qty').value = '';
+                document.getElementById('stk-cost').value = ''; document.getElementById('stk-sell').value = ''; document.getElementById('stk-exp').value = '';
+                renderStock(); showToast('Stock saved: ' + name);
+              }
+              function adjStock(i, d) { const l = loadStock(); if (!l[i]) return; l[i].qty = Math.max(0, Number(l[i].qty) + d); saveStockList(l); renderStock(); }
+              function delStock(i) { const l = loadStock(); l.splice(i, 1); saveStockList(l); renderStock(); }
+              function loadSampleStock() {
+                saveStockList([
+                  { name: 'Chai Patti 250g', qty: 4, minQty: 5, cost: 90, sell: 120, exp: '' },
+                  { name: 'Milk Packet', qty: 20, minQty: 6, cost: 25, sell: 30, exp: new Date(Date.now() + 2*86400000).toISOString().slice(0,10) },
+                  { name: 'Biscuit Pack', qty: 35, minQty: 10, cost: 8, sell: 10, exp: '' }
+                ]);
+                renderStock(); showToast('Demo stock loaded');
+              }
+              function deductStockForBill(items) {
+                const list = loadStock(); let changed = false;
+                for (const it of items) {
+                  const found = list.find(s => s.name.toLowerCase() === it.name.toLowerCase());
+                  if (found) { found.qty = Math.max(0, Number(found.qty) - Number(it.qty || 0)); changed = true; }
+                }
+                if (changed) saveStockList(list);
+              }
+              function renderStock() {
+                const list = loadStock();
+                const now = Date.now();
+                let low = 0, expCnt = 0, profit = 0;
+                const rows = list.map((s, i) => {
+                  const isLow = Number(s.qty) <= Number(s.minQty || 5);
+                  if (isLow) low++;
+                  const isExp = s.exp && (new Date(s.exp).getTime() - now) < 7 * 86400000;
+                  if (isExp) expCnt++;
+                  const pu = Math.max(0, Number(s.sell || 0) - Number(s.cost || 0));
+                  profit += pu * Number(s.qty || 0);
+                  return `<tr><td><strong>${esc(s.name)}</strong>${isLow?' <span class="pill low">LOW</span>':''}${isExp?' <span class="pill due">EXP '+esc(s.exp)+'</span>':''}</td><td class="right">${s.qty}</td><td class="right">₹${pu.toFixed(0)}</td><td><button class="btn-sm btn-success" onclick="adjStock(${i},1)">+1</button><button class="btn-sm" onclick="adjStock(${i},-1)">-1</button><button class="btn-sm btn-danger" onclick="delStock(${i})">×</button></td></tr>`;
+                }).join('');
+                document.getElementById('inv-st-count').textContent = String(list.length);
+                document.getElementById('inv-st-low').textContent = String(low);
+                document.getElementById('inv-st-exp').textContent = String(expCnt);
+                document.getElementById('inv-st-prof').textContent = '₹' + profit.toFixed(0);
+                document.getElementById('stock-body').innerHTML = rows || '<tr><td colspan="4">No inventory items yet.</td></tr>';
+              }
+
+              function switchTab(name) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+                document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+                if (name === 'history') renderHistory();
+                if (name === 'billing') { refreshCustomerDatalist(); renderMenu(); renderHeldBills(); }
+                if (name === 'emi') calcEmi();
+                if (name === 'stock') renderStock();
+              }
               function calcAppend(ch) { calcExpr += ch; document.getElementById('calc-expr').textContent = calcExpr; try { const s = calcExpr.replace(/%/g, '/100'); if (/^[0-9+\-*/().%\s]+$/.test(s)) { const r = Function('"use strict";return (' + s + ')')(); if (Number.isFinite(r)) document.getElementById('calc-val').textContent = r; } } catch {} }
               function calcClear() { calcExpr = ''; document.getElementById('calc-expr').textContent = ''; document.getElementById('calc-val').textContent = '0'; }
               function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calc-expr').textContent = calcExpr; }
               function calcEquals() { try { const r = Function('"use strict";return (' + calcExpr.replace(/%/g, '/100') + ')')(); document.getElementById('calc-val').textContent = Number.isFinite(r) ? r : 'Error'; calcExpr = Number.isFinite(r) ? String(r) : ''; } catch { document.getElementById('calc-val').textContent = 'Error'; } }
-              function sendResultToBill() { const val = parseFloat(document.getElementById('calc-val').textContent) || 0; startNewBill(false); currentItems.push({ name: 'Calculated Item', qty: 1, rate: val }); renderItems(); switchTab('billing'); showToast('Sent to bill'); }
+              function sendResultToBill() { const val = parseFloat(document.getElementById('calc-val').textContent) || 0; startNewBill(false); currentItems.push({ name: 'Calculated Item', qty: 1, rate: val }); renderItems(); switchTab('billing'); }
+
+              function loadBills() { return loadJson(K_BILLS, []); }
+              function saveBillsList(l) { saveJson(K_BILLS, l); }
               function nextInvoiceNumber() { return 'INV-' + (101 + loadBills().length); }
-              function startNewBill(keepTab = true) { editingBillId = null; currentItems = []; document.getElementById('editing-badge').textContent = 'New Bill'; document.getElementById('inv-no').value = nextInvoiceNumber(); document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10); document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = ''; document.getElementById('inv-status').value = 'Paid'; document.getElementById('pay-mode').value = 'cash'; document.getElementById('inv-discount').value = 0; document.getElementById('inv-gst').value = '18'; renderItems(); renderMenu(); if (!keepTab) switchTab('billing'); }
-              function addItem() { const name = document.getElementById('item-name').value.trim(); const qty = parseFloat(document.getElementById('item-qty').value) || 0; const rate = parseFloat(document.getElementById('item-rate').value) || 0; if (!name || qty <= 0) return showToast('Item name & qty daalo'); currentItems.push({ name, qty, rate }); document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = ''; renderItems(); showToast('Item added'); }
+              function onPayModeChange() { document.getElementById('split-row').style.display = document.getElementById('pay-mode').value === 'split' ? 'grid' : 'none'; }
+              function startNewBill(keepTab = true) {
+                editingBillId = null; currentItems = [];
+                document.getElementById('editing-badge').textContent = 'New Bill';
+                document.getElementById('inv-no').value = nextInvoiceNumber();
+                document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = '';
+                document.getElementById('inv-status').value = 'Paid'; document.getElementById('pay-mode').value = 'cash';
+                document.getElementById('split-cash').value = 0; document.getElementById('split-upi').value = 0;
+                document.getElementById('inv-discount').value = 0; document.getElementById('inv-gst').value = '0';
+                onPayModeChange(); renderItems(); renderMenu(); renderHeldBills();
+                if (!keepTab) switchTab('billing');
+              }
+              function holdCurrentBill() {
+                if (!currentItems.length) return showToast('Hold ke liye item add karo');
+                const held = loadJson(K_HELD, []);
+                held.unshift(collectBillData());
+                saveJson(K_HELD, held.slice(0, 10));
+                startNewBill(true); showToast('Bill held! Wapas upar chip se khol sakte ho.');
+              }
+              function renderHeldBills() {
+                const held = loadJson(K_HELD, []);
+                document.getElementById('held-bills-bar').innerHTML = held.map((h, i) => `<button class="btn-sm btn-warn" onclick="resumeHeld(${i})">Resume ${esc(h.customerName||'Held')} ₹${Number(h.grandTotal||0).toFixed(0)}</button>`).join('');
+              }
+              function resumeHeld(i) {
+                const held = loadJson(K_HELD, []); const b = held[i]; if (!b) return;
+                held.splice(i, 1); saveJson(K_HELD, held);
+                currentItems = b.items || []; document.getElementById('cust-name').value = b.customerName || '';
+                document.getElementById('cust-phone').value = b.customerPhone || ''; renderItems(); renderHeldBills(); showToast('Held bill resumed');
+              }
+              function addItem() {
+                const name = document.getElementById('item-name').value.trim();
+                const qty = parseFloat(document.getElementById('item-qty').value) || 0;
+                const rate = parseFloat(document.getElementById('item-rate').value) || 0;
+                if (!name || qty <= 0) return showToast('Item name & qty daalo');
+                currentItems.push({ name, qty, rate });
+                document.getElementById('item-name').value = ''; document.getElementById('item-qty').value = 1; document.getElementById('item-rate').value = '';
+                renderItems();
+              }
               function removeItem(i) { currentItems.splice(i, 1); renderItems(); }
-              function getTotals() { const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0); const disc = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0); const gstPct = parseFloat(document.getElementById('inv-gst').value) || 0; const gst = (Math.max(0, sub - disc) * gstPct) / 100; return { sub, disc, gstPct, gst, grand: Math.max(0, sub - disc) + gst }; }
-              function renderItems() { document.getElementById('items-body').innerHTML = currentItems.map((it, i) => `<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty * it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join(''); renderTotals(); }
-              function renderTotals() { const t = getTotals(); document.getElementById('sum-sub').textContent = t.sub.toFixed(2); document.getElementById('sum-disc').textContent = t.disc.toFixed(2); document.getElementById('sum-gst').textContent = t.gst.toFixed(2); document.getElementById('sum-grand').textContent = t.grand.toFixed(2); }
-              function collectBillData() { const t = getTotals(); return { id: editingBillId || ('bill_' + Date.now()), invNo: document.getElementById('inv-no').value.trim() || nextInvoiceNumber(), date: document.getElementById('inv-date').value || new Date().toISOString().slice(0, 10), customerName: document.getElementById('cust-name').value.trim() || 'Walk-in Customer', customerPhone: document.getElementById('cust-phone').value.trim(), status: document.getElementById('inv-status').value || 'Paid', paymentMode: document.getElementById('pay-mode').value || 'cash', items: currentItems.map(x => ({ ...x })), discount: t.disc, gstPct: t.gstPct, subtotal: t.sub, gst: t.gst, grandTotal: t.grand, format: document.getElementById('print-format').value }; }
-              function saveBill() { if (!currentItems.length) return showToast('Kam se kam ek item add karo'); const bill = collectBillData(); const bills = loadBills(); const idx = bills.findIndex(b => b.id === bill.id); if (idx >= 0) bills[idx] = bill; else bills.unshift(bill); saveBillsList(bills); editingBillId = bill.id; document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo; refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo); }
-              function editBill(id) { const b = loadBills().find(x => x.id === id); if (!b) return; editingBillId = b.id; currentItems = b.items.map(x => ({ ...x })); document.getElementById('editing-badge').textContent = 'Editing: ' + b.invNo; document.getElementById('inv-no').value = b.invNo; document.getElementById('inv-date').value = b.date; document.getElementById('cust-name').value = b.customerName; document.getElementById('cust-phone').value = b.customerPhone || ''; document.getElementById('inv-status').value = b.status || 'Paid'; document.getElementById('pay-mode').value = b.paymentMode || 'cash'; document.getElementById('inv-discount').value = b.discount || 0; document.getElementById('inv-gst').value = String(b.gstPct ?? 18); document.getElementById('print-format').value = b.format || 'a4'; renderItems(); switchTab('billing'); }
-              function deleteBill(id) { saveBillsList(loadBills().filter(b => b.id !== id)); renderHistory(); showToast('Bill deleted'); }
-              function toggleStatus(id) { const bills = loadBills(); const b = bills.find(x => x.id === id); if (!b) return; b.status = (b.status === 'Pending') ? 'Paid' : 'Pending'; saveBillsList(bills); renderHistory(); showToast(b.invNo + ' -> ' + b.status); }
+              function quickDisc(amt) { document.getElementById('inv-discount').value = amt; renderTotals(); }
+              function quickDiscPct(p) { const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0); document.getElementById('inv-discount').value = ((sub * p) / 100).toFixed(2); renderTotals(); }
+              function applyRoundOff() { const t = getTotals(); const diff = t.grand - Math.floor(t.grand); if (diff > 0) { document.getElementById('inv-discount').value = (t.disc + diff).toFixed(2); renderTotals(); showToast('Rounded off'); } }
+              function getTotals() {
+                const sub = currentItems.reduce((s, it) => s + it.qty * it.rate, 0);
+                const disc = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0);
+                const gstPct = parseFloat(document.getElementById('inv-gst').value) || 0;
+                const gst = (Math.max(0, sub - disc) * gstPct) / 100;
+                return { sub, disc, gstPct, gst, grand: Math.max(0, sub - disc) + gst };
+              }
+              function renderItems() {
+                document.getElementById('items-body').innerHTML = currentItems.map((it, i) => `<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">₹${it.rate.toFixed(2)}</td><td class="right">₹${(it.qty * it.rate).toFixed(2)}</td><td class="right"><button class="btn-sm btn-danger" onclick="removeItem(${i})">×</button></td></tr>`).join('');
+                renderTotals();
+              }
+              function renderTotals() {
+                const t = getTotals();
+                document.getElementById('sum-sub').textContent = t.sub.toFixed(2);
+                document.getElementById('sum-disc').textContent = t.disc.toFixed(2);
+                document.getElementById('sum-gst').textContent = t.gst.toFixed(2);
+                document.getElementById('sum-grand').textContent = t.grand.toFixed(2);
+              }
+              function collectBillData() {
+                const t = getTotals(); const status = document.getElementById('inv-status').value || 'Paid';
+                const mode = document.getElementById('pay-mode').value || 'cash';
+                const splitCash = parseFloat(document.getElementById('split-cash').value) || 0;
+                const splitUpi = parseFloat(document.getElementById('split-upi').value) || 0;
+                return {
+                  id: editingBillId || ('bill_' + Date.now()),
+                  invNo: document.getElementById('inv-no').value.trim() || nextInvoiceNumber(),
+                  date: document.getElementById('inv-date').value || new Date().toISOString().slice(0, 10),
+                  customerName: document.getElementById('cust-name').value.trim() || 'Walk-in Customer',
+                  customerPhone: document.getElementById('cust-phone').value.trim(),
+                  status, paymentMode: mode, splitCash, splitUpi,
+                  paidAmount: status === 'Paid' ? t.grand : (mode === 'split' ? (splitCash + splitUpi) : 0),
+                  items: currentItems.map(x => ({ ...x })),
+                  discount: t.disc, gstPct: t.gstPct, subtotal: t.sub, gst: t.gst, grandTotal: t.grand,
+                  format: document.getElementById('print-format').value
+                };
+              }
+              function saveBill() {
+                if (!currentItems.length) return showToast('Kam se kam ek item add karo');
+                const bill = collectBillData(); const bills = loadBills();
+                const idx = bills.findIndex(b => b.id === bill.id);
+                if (idx >= 0) bills[idx] = bill; else { bills.unshift(bill); deductStockForBill(bill.items); }
+                saveBillsList(bills); editingBillId = bill.id;
+                document.getElementById('editing-badge').textContent = 'Saved: ' + bill.invNo;
+                refreshCustomerDatalist(); showToast('Saved: ' + bill.invNo + ' (Stock updated)');
+              }
+              function editBill(id) {
+                const b = loadBills().find(x => x.id === id); if (!b) return;
+                editingBillId = b.id; currentItems = b.items.map(x => ({ ...x }));
+                document.getElementById('editing-badge').textContent = 'Editing: ' + b.invNo;
+                document.getElementById('inv-no').value = b.invNo; document.getElementById('inv-date').value = b.date;
+                document.getElementById('cust-name').value = b.customerName; document.getElementById('cust-phone').value = b.customerPhone || '';
+                document.getElementById('inv-status').value = b.status || 'Paid'; document.getElementById('pay-mode').value = b.paymentMode || 'cash';
+                document.getElementById('inv-discount').value = b.discount || 0; document.getElementById('inv-gst').value = String(b.gstPct ?? 0);
+                onPayModeChange(); renderItems(); switchTab('billing');
+              }
+              function addPartialJama(id) {
+                const bills = loadBills(); const b = bills.find(x => x.id === id); if (!b) return;
+                const due = Math.max(0, Number(b.grandTotal || 0) - Number(b.paidAmount || 0));
+                const raw = prompt(`Jama amount daalo (Baaki ₹${due.toFixed(0)}):`, String(due.toFixed(0)));
+                const amt = parseFloat(raw); if (!Number.isFinite(amt) || amt <= 0) return;
+                b.paidAmount = Math.min(Number(b.grandTotal || 0), Number(b.paidAmount || 0) + amt);
+                if (b.paidAmount >= Number(b.grandTotal || 0)) b.status = 'Paid';
+                saveBillsList(bills); renderHistory(); showToast('Jama updated: ₹' + amt);
+              }
+              function whatsappReminder(id) {
+                const b = loadBills().find(x => x.id === id); if (!b) return;
+                const due = Math.max(0, Number(b.grandTotal || 0) - Number(b.paidAmount || 0));
+                const phone = (b.customerPhone || '').replace(/[^0-9]/g, '');
+                const txt = `Namaste ${b.customerName}, aapka bill ${b.invNo} ka baaki payment ₹${due.toFixed(0)} pending hai. Kripya jaldi jama kar dein. Dhanyawad - ${loadShop().name}`;
+                if (phone) window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(txt)}`, '_blank');
+                else copyTextSafe(txt, 'Reminder');
+              }
+              function deleteBill(id) { saveBillsList(loadBills().filter(b => b.id !== id)); renderHistory(); }
               function refreshCustomerDatalist() { const names = [...new Set(loadBills().map(b => b.customerName).filter(Boolean))]; document.getElementById('cust-datalist').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join(''); }
               function autofillCustomer() { const n = document.getElementById('cust-name').value.trim().toLowerCase(); const m = loadBills().find(b => (b.customerName || '').toLowerCase() === n && b.customerPhone); if (m && !document.getElementById('cust-phone').value) document.getElementById('cust-phone').value = m.customerPhone; }
               function renderHistory() {
                 const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
                 const st = document.getElementById('history-status').value || 'all';
-                const allBills = loadBills();
-                const filtered = allBills.filter(b => {
-                  const statusOk = st === 'all' || (b.status || 'Paid') === st;
-                  const qOk = !q || (b.invNo||'').toLowerCase().includes(q) || (b.customerName||'').toLowerCase().includes(q) || (b.customerPhone||'').toLowerCase().includes(q);
-                  return statusOk && qOk;
-                });
-                const rev = filtered.reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
-                const due = filtered.filter(b => (b.status||'Paid') === 'Pending').reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
+                const today = new Date().toISOString().slice(0, 10);
+                const all = loadBills();
+                let tCash = 0, tUpi = 0;
+                for (const b of all) {
+                  if (b.date === today) {
+                    if (b.paymentMode === 'qr') tUpi += Number(b.grandTotal || 0);
+                    else if (b.paymentMode === 'split') { tCash += Number(b.splitCash || 0); tUpi += Number(b.splitUpi || 0); }
+                    else if (b.status === 'Paid') tCash += Number(b.grandTotal || 0);
+                  }
+                }
+                const filtered = all.filter(b => (st === 'all' || (b.status || 'Paid') === st) && (!q || (b.invNo||'').toLowerCase().includes(q) || (b.customerName||'').toLowerCase().includes(q) || (b.customerPhone||'').toLowerCase().includes(q)));
+                const rev = filtered.reduce((s,b) => s + Number(b.grandTotal||0), 0);
+                const due = filtered.reduce((s,b) => s + Math.max(0, Number(b.grandTotal||0) - Number(b.paidAmount || (b.status==='Paid'?b.grandTotal:0))), 0);
                 document.getElementById('st-count').textContent = String(filtered.length);
                 document.getElementById('st-rev').textContent = '₹' + rev.toFixed(0);
                 document.getElementById('st-due').textContent = '₹' + due.toFixed(0);
-                const map = new Map();
-                for (const b of filtered) {
-                  const k = (b.customerName || 'Walk-in Customer').trim();
-                  const cur = map.get(k) || { name: k, phone: b.customerPhone || '', count: 0, total: 0 };
-                  cur.count++; cur.total += Number(b.grandTotal) || 0; map.set(k, cur);
-                }
-                document.getElementById('customer-summary-body').innerHTML = [...map.values()].sort((a,b) => b.total - a.total).map(c => `<tr><td><strong>${esc(c.name)}</strong>${c.phone?'<br><span class="pill">'+esc(c.phone)+'</span>':''}</td><td class="right">${c.count}</td><td class="right">₹${c.total.toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="3">No matching customer</td></tr>';
+                document.getElementById('st-today').textContent = `₹${tCash.toFixed(0)} / ₹${tUpi.toFixed(0)}`;
                 document.getElementById('bills-body').innerHTML = filtered.map(b => {
-                  const isDue = (b.status || 'Paid') === 'Pending';
-                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${esc(b.status||'Paid')}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(2)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button><button class="btn-sm" onclick="editBill('${b.id}')">Edit</button><button class="btn-sm btn-warn" onclick="toggleStatus('${b.id}')">${isDue?'Paid':'Due'}</button><button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Del</button></td></tr>`;
+                  const paid = Number(b.paidAmount ?? (b.status==='Paid'?b.grandTotal:0));
+                  const rem = Math.max(0, Number(b.grandTotal||0) - paid);
+                  const isDue = rem > 0;
+                  return `<tr><td><strong>${esc(b.invNo)}</strong><br><span class="pill">${esc(b.date)}</span> <span class="pill ${isDue?'due':'paid'}">${isDue?'Due ₹'+rem.toFixed(0):'Paid'}</span></td><td>${esc(b.customerName)}</td><td class="right">₹${Number(b.grandTotal||0).toFixed(0)}</td><td><button class="btn-sm btn-primary" onclick="viewSavedBill('${b.id}')">View</button>${isDue?`<button class="btn-sm btn-success" onclick="addPartialJama('${b.id}')">Jama</button><button class="btn-sm btn-warn" onclick="whatsappReminder('${b.id}')">WA</button>`:''}<button class="btn-sm" onclick="editBill('${b.id}')">Edit</button><button class="btn-sm btn-danger" onclick="deleteBill('${b.id}')">Del</button></td></tr>`;
                 }).join('') || '<tr><td colspan="4">No bills</td></tr>';
               }
+              function copyDayEndReport() {
+                const today = new Date().toISOString().slice(0, 10);
+                const bills = loadBills().filter(b => b.date === today);
+                const rev = bills.reduce((s,b) => s + Number(b.grandTotal||0), 0);
+                const due = bills.reduce((s,b) => s + Math.max(0, Number(b.grandTotal||0) - Number(b.paidAmount || (b.status==='Paid'?b.grandTotal:0))), 0);
+                copyTextSafe(`${loadShop().name} — Day-End Z-Report (${today})\nTotal Bills: ${bills.length}\nTotal Sale: ₹${rev.toFixed(2)}\nPending Udhaar: ₹${due.toFixed(2)}`, 'Z-Report');
+              }
+
               function buildUpiUri(bill, shop) {
                 if (!shop.upi) return '';
                 const amt = Number(bill.grandTotal || 0).toFixed(2);
                 return `upi://pay?pa=${encodeURIComponent(shop.upi)}&pn=${encodeURIComponent(shop.upiName || shop.name || 'SAI Billing')}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(bill.invNo || 'Bill')}`;
               }
               function renderQrDataUrl(text) {
-                try {
-                  if (window.AndroidQr && window.AndroidQr.makeQrBase64) {
-                    const b64 = window.AndroidQr.makeQrBase64(text, 240);
-                    if (b64) return 'data:image/png;base64,' + b64;
-                  }
-                } catch {}
+                try { if (window.AndroidQr && window.AndroidQr.makeQrBase64) { const b64 = window.AndroidQr.makeQrBase64(text, 240); if (b64) return 'data:image/png;base64,' + b64; } } catch {}
                 const c = document.createElement('canvas'); c.width = 220; c.height = 220;
-                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,220,220);
-                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('UPI QR', 82, 112);
-                return c.toDataURL('image/png');
+                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,220,220); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('UPI QR', 82, 112); return c.toDataURL('image/png');
               }
               function buildInvoiceHtml(bill) {
-                const shop = loadShop();
-                const isQr = (bill.paymentMode || 'cash') === 'qr';
-                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
-                const qrSrc = upiUri ? renderQrDataUrl(upiUri) : '';
-                const qrBlock = isQr
-                  ? (upiUri
-                    ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" alt="UPI QR" style="width:110px;height:110px;border-radius:6px;border:1px solid #cbd5e1;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;margin-top:2px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">Amount: ₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>`
-                    : `<div class="qr-box" style="font-size:12px;color:#475569;">UPI ID सेट करें: <strong>Saved Bills & History → Shop Profile</strong>.</div>`)
-                  : `<div class="qr-box" style="font-size:12px;color:#334155;">Payment Mode: <strong>Cash</strong></div>`;
-                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:18px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:12px 14px;"><div style="font-size:12px;margin-bottom:8px;">${shop.phone?'Ph: '+esc(shop.phone):''} ${shop.gstin?'| GSTIN: '+esc(shop.gstin):''}<br/><strong>Customer:</strong> ${esc(bill.customerName)} ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status||'Paid')}</strong></div><table style="color:#0f172a;"><thead><tr><th style="color:#475569;">Item</th><th class="right" style="color:#475569;">Qty</th><th class="right" style="color:#475569;">Rate</th><th class="right" style="color:#475569;">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:10px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;margin-top:4px;"><strong>Grand Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:10px 0 0;font-size:12px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
+                const shop = loadShop(); const isQr = (bill.paymentMode === 'qr' || bill.paymentMode === 'split');
+                const upiUri = isQr ? buildUpiUri(bill, shop) : ''; const qrSrc = upiUri ? renderQrDataUrl(upiUri) : '';
+                const qrBlock = isQr && upiUri ? `<div class="qr-box"><img id="preview-qr-img" src="${qrSrc}" style="width:105px;height:105px;border:1px solid #cbd5e1;border-radius:6px;" /><div><strong>UPI QR Payment</strong><div style="font-size:12px;">${esc(shop.upi)}</div><div style="font-size:12px;font-weight:700;">₹${Number(bill.grandTotal).toFixed(2)}</div></div></div>` : `<div class="qr-box" style="font-size:12px;">Mode: <strong>${esc(bill.paymentMode||'Cash')}</strong></div>`;
+                return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;"><div style="background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;"><div><div style="font-size:17px;font-weight:800;">${esc(shop.name)}</div><div style="font-size:11px;color:#cbd5e1;">${esc(shop.address||'')}</div></div><div style="text-align:right;font-size:11px;color:#38bdf8;">${esc(bill.invNo)}<br/><span style="color:#fff;">${esc(bill.date)}</span></div></div><div style="padding:10px 12px;"><div style="font-size:12px;margin-bottom:6px;"><strong>${esc(bill.customerName)}</strong> ${bill.customerPhone?'('+esc(bill.customerPhone)+')':''} • <strong>${esc(bill.status)}</strong></div><table style="color:#0f172a;"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amt</th></tr></thead><tbody>${bill.items.map(it=>`<tr><td>${esc(it.name)}</td><td class="right">${it.qty}</td><td class="right">${Number(it.rate).toFixed(2)}</td><td class="right">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right;margin-top:8px;font-size:13px;"><div>Subtotal: ₹${Number(bill.subtotal).toFixed(2)}</div><div>Discount: −₹${Number(bill.discount).toFixed(2)}</div><div>GST (${bill.gstPct}%): ₹${Number(bill.gst).toFixed(2)}</div><div style="font-size:16px;"><strong>Total: ₹${Number(bill.grandTotal).toFixed(2)}</strong></div></div>${qrBlock}<p style="text-align:center;margin:8px 0 0;font-size:11px;color:#475569;">${esc(shop.note||'')}</p></div></div>`;
               }
               function buildBillText(bill) {
                 const shop = loadShop();
-                const isQr = (bill.paymentMode || 'cash') === 'qr';
-                const lines = [
-                  shop.name, shop.address || '',
-                  [shop.phone ? 'Ph: ' + shop.phone : '', shop.gstin ? 'GSTIN: ' + shop.gstin : ''].filter(Boolean).join(' | '),
-                  `Invoice: ${bill.invNo} | Date: ${bill.date} | Status: ${bill.status || 'Paid'}`,
-                  `Customer: ${bill.customerName}${bill.customerPhone ? ' (' + bill.customerPhone + ')' : ''}`,
-                  `Mode: ${isQr ? 'Online QR' : 'Cash'}`,
-                  '--------------------------------',
-                  ...bill.items.map(it => `${it.name} x${it.qty} @ ${Number(it.rate).toFixed(2)} = ${(it.qty * it.rate).toFixed(2)}`),
-                  '--------------------------------',
-                  `Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`,
-                  `Discount: -Rs.${Number(bill.discount).toFixed(2)}`,
-                  `GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`,
-                  `Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`,
-                  (isQr && shop.upi) ? `UPI: ${shop.upi}` : '',
-                  shop.note || ''
-                ];
-                return lines.filter(Boolean).join('\n');
-              }
-              function renderBillJpgBase64(bill) {
-                const shop = loadShop();
-                const isQr = (bill.paymentMode || 'cash') === 'qr';
-                const upiUri = isQr ? buildUpiUri(bill, shop) : '';
-                const W = 820, H = 360 + bill.items.length * 42 + (upiUri ? 210 : 0);
-                const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, W, H);
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(24, 24, W - 48, H - 48);
-                ctx.fillStyle = '#0f172a'; ctx.fillRect(24, 24, W - 48, 108);
-                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(shop.name || 'SAI Billing', 48, 70);
-                ctx.fillStyle = '#cbd5e1'; ctx.font = '18px sans-serif'; ctx.fillText(shop.address || '', 48, 104);
-                ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(bill.invNo || '', W - 48, 70);
-                ctx.fillStyle = '#f8fafc'; ctx.font = '17px sans-serif'; ctx.fillText(bill.date || '', W - 48, 104); ctx.textAlign = 'left';
-                let y = 166; ctx.fillStyle = '#0f172a'; ctx.font = '20px sans-serif';
-                ctx.fillText(`Customer: ${bill.customerName} ${bill.customerPhone ? '(' + bill.customerPhone + ')' : ''}`, 48, y);
-                ctx.fillText(`Status: ${bill.status || 'Paid'}  |  Mode: ${isQr ? 'Online QR' : 'Cash'}`, 48, y + 32);
-                y += 64; ctx.fillStyle = '#f1f5f9'; ctx.fillRect(48, y - 24, W - 96, 36);
-                ctx.fillStyle = '#334155'; ctx.font = 'bold 18px sans-serif';
-                ctx.fillText('Item', 58, y); ctx.fillText('Qty', 470, y); ctx.fillText('Rate', 560, y); ctx.textAlign = 'right'; ctx.fillText('Amount', W - 58, y); ctx.textAlign = 'left';
-                ctx.font = '19px sans-serif'; ctx.fillStyle = '#0f172a';
-                for (const it of bill.items) {
-                  y += 40;
-                  ctx.fillText(String(it.name).slice(0, 34), 58, y); ctx.fillText(String(it.qty), 470, y); ctx.fillText(Number(it.rate).toFixed(2), 560, y);
-                  ctx.textAlign = 'right'; ctx.fillText((it.qty * it.rate).toFixed(2), W - 58, y); ctx.textAlign = 'left';
-                  ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(48, y + 12); ctx.lineTo(W - 48, y + 12); ctx.stroke();
-                }
-                y += 44; ctx.textAlign = 'right'; ctx.font = '20px sans-serif';
-                ctx.fillText(`Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`, W - 58, y);
-                ctx.fillText(`Discount: -Rs.${Number(bill.discount).toFixed(2)}`, W - 58, y + 30);
-                ctx.fillText(`GST (${bill.gstPct}%): Rs.${Number(bill.gst).toFixed(2)}`, W - 58, y + 60);
-                ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#15803d';
-                ctx.fillText(`Grand Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, W - 58, y + 98); ctx.textAlign = 'left';
-                if (upiUri) {
-                  const qy = y + 120;
-                  ctx.fillStyle = '#f8fafc'; ctx.fillRect(48, qy, W - 96, 168);
-                  ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(48, qy, W - 96, 168);
-                  const imgEl = document.getElementById('preview-qr-img');
-                  if (imgEl && imgEl.complete) ctx.drawImage(imgEl, 64, qy + 16, 136, 136);
-                  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('UPI QR Payment', 222, qy + 52);
-                  ctx.font = '19px sans-serif'; ctx.fillText(shop.upi, 222, qy + 88);
-                  ctx.font = 'bold 20px sans-serif'; ctx.fillText('Amount: Rs.' + Number(bill.grandTotal).toFixed(2), 222, qy + 126);
-                  y = qy + 188;
-                } else { y += 132; }
-                ctx.fillStyle = '#475569'; ctx.font = '19px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(shop.note || 'Thank you for your business!', W / 2, y); ctx.textAlign = 'left';
-                return canvas.toDataURL('image/jpeg', 0.95).split(',')[1] || '';
+                return [shop.name, shop.address||'', `Invoice: ${bill.invNo} | ${bill.date} | ${bill.status}`, `Customer: ${bill.customerName}`, '----------------------------', ...bill.items.map(i=>`${i.name} x${i.qty} = ${(i.qty*i.rate).toFixed(2)}`), '----------------------------', `Total: Rs.${Number(bill.grandTotal).toFixed(2)}`, shop.note||''].filter(Boolean).join('\n');
               }
               function confirmVoiceReceived() {
                 if (!activePreviewBill) return;
                 const amt = Number(activePreviewBill.grandTotal || 0).toFixed(0);
-                const msg = `Payment of ${amt} rupees received`;
-                let spoke = false;
-                try {
-                  if (window.AndroidVoice && window.AndroidVoice.speak) {
-                    const res = window.AndroidVoice.speak(msg);
-                    if (res !== 'tts_not_ready') spoke = true;
-                  }
-                } catch {}
-                if (!spoke && 'speechSynthesis' in window) {
-                  try {
-                    window.speechSynthesis.cancel();
-                    const u = new SpeechSynthesisUtterance(msg);
-                    u.lang = 'en-IN';
-                    window.speechSynthesis.speak(u);
-                    spoke = true;
-                  } catch {}
-                }
-                showToast(spoke ? ('Voice alert: ₹' + amt + ' received') : 'Voice engine ready ho raha hai, ek baar aur tap karo');
+                const ok = speakLoud(`Payment of ${amt} rupees received. Thank you!`);
+                showToast(ok ? ('Voice: ₹' + amt + ' received') : 'Voice ready ho raha hai, dubara tap karein');
               }
               function setPreviewMode(mode) {
                 if (!activePreviewBill) return;
                 activePreviewBill.paymentMode = mode;
-                document.getElementById('pay-mode').value = mode;
-                document.getElementById('chip-cash').classList.toggle('active', mode !== 'qr');
-                document.getElementById('chip-qr').classList.toggle('active', mode === 'qr');
+                ['cash','qr','split'].forEach(m => document.getElementById('chip-' + m).classList.toggle('active', mode === m));
                 const html = buildInvoiceHtml(activePreviewBill);
                 document.getElementById('preview-content').innerHTML = html;
                 document.getElementById('print-sheet').innerHTML = html;
@@ -553,96 +762,57 @@ jobs:
                 if (activePreviewBill) activePreviewBill.format = fmt;
                 document.getElementById('print-sheet').className = 'print-sheet ' + (fmt === 'thermal' ? 'thermal' : 'a4');
               }
-              function openBillPreview(bill) {
-                activePreviewBill = { ...bill, paymentMode: bill.paymentMode || 'cash' };
-                document.getElementById('preview-format').value = activePreviewBill.format || 'a4';
-                syncPreviewFormat(); setPreviewMode(activePreviewBill.paymentMode);
-                document.getElementById('preview-overlay').classList.add('open');
-              }
+              function openBillPreview(bill) { activePreviewBill = { ...bill }; document.getElementById('preview-format').value = activePreviewBill.format || 'a4'; syncPreviewFormat(); setPreviewMode(activePreviewBill.paymentMode || 'cash'); document.getElementById('preview-overlay').classList.add('open'); }
               function openCurrentPreview() { if (!currentItems.length) return showToast('Pehle item add karo'); openBillPreview(collectBillData()); }
-              function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (!b) return; openBillPreview(b); }
+              function viewSavedBill(id) { const b = loadBills().find(x => x.id === id); if (b) openBillPreview(b); }
               function triggerNativePrint() { try { if (window.AndroidPrint && window.AndroidPrint.printPage) window.AndroidPrint.printPage(); else window.print(); } catch {} }
-              function triggerWifiPrint() {
-                if (!activePreviewBill) return;
-                const ip = (document.getElementById('wifi-ip').value || '').trim();
-                const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100;
-                if (!ip) return showToast('Printer IP daalo');
-                saveWifi(ip, port);
-                const payload = buildBillText(activePreviewBill) + '\n\n\n';
-                try { if (window.AndroidWifiPrint && window.AndroidWifiPrint.printRaw) showToast(window.AndroidWifiPrint.printRaw(ip, port, payload) || 'Sent'); else showToast('APK only'); } catch { showToast('Wi-Fi error'); }
-              }
-              function scanWifiPrinters() {
-                const ip = (document.getElementById('wifi-ip').value || '192.168.1.100').trim();
-                const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100;
-                try {
-                  if (window.AndroidWifiPrint && window.AndroidWifiPrint.scanSubnet) {
-                    const found = window.AndroidWifiPrint.scanSubnet(ip, port);
-                    if (found && found !== 'none') { document.getElementById('wifi-ip').value = found; saveWifi(found, port); showToast('Found: ' + found); }
-                    else showToast('No 9100 printer found');
-                  }
-                } catch {}
-              }
-              function triggerUsbPrint() {
-                if (!activePreviewBill) return;
-                const payload = buildBillText(activePreviewBill) + '\n\n\n';
-                try { if (window.AndroidUsbPrint && window.AndroidUsbPrint.printUsb) showToast(window.AndroidUsbPrint.printUsb(payload) || 'Sent'); else showToast('APK only'); } catch {}
-              }
+              function triggerWifiPrint() { if (!activePreviewBill) return; const ip = document.getElementById('wifi-ip').value.trim(); const port = parseInt(document.getElementById('wifi-port').value, 10) || 9100; saveWifi(ip, port); try { showToast(window.AndroidWifiPrint.printRaw(ip, port, buildBillText(activePreviewBill) + '\n\n\n')); } catch { showToast('APK only'); } }
+              function scanWifiPrinters() { const ip = document.getElementById('wifi-ip').value.trim() || '192.168.1.100'; try { const f = window.AndroidWifiPrint.scanSubnet(ip, 9100); if (f && f !== 'none') { document.getElementById('wifi-ip').value = f; showToast('Found: ' + f); } else showToast('Not found'); } catch {} }
+              function triggerUsbPrint() { if (!activePreviewBill) return; try { showToast(window.AndroidUsbPrint.printUsb(buildBillText(activePreviewBill) + '\n\n\n')); } catch {} }
               function shareBillJpg() {
                 if (!activePreviewBill) return;
-                const b64 = renderBillJpgBase64(activePreviewBill);
-                try { if (window.AndroidShare && window.AndroidShare.shareJpgBase64) { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); return; } } catch {}
-                copyTextSafe(buildBillText(activePreviewBill), 'Bill text');
+                const c = document.createElement('canvas'); c.width = 760; c.height = 360 + activePreviewBill.items.length * 36;
+                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px sans-serif';
+                ctx.fillText(loadShop().name + ' - ' + activePreviewBill.invNo, 30, 50); ctx.font = '18px sans-serif';
+                let y = 90; activePreviewBill.items.forEach(i => { ctx.fillText(`${i.name} x${i.qty} = Rs.${(i.qty*i.rate).toFixed(2)}`, 30, y); y += 34; });
+                ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = '#15803d'; ctx.fillText('Total: Rs.' + Number(activePreviewBill.grandTotal).toFixed(2), 30, y + 30);
+                const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1] || '';
+                try { window.AndroidShare.shareJpgBase64(activePreviewBill.invNo + '.jpg', b64); } catch { copyTextSafe(buildBillText(activePreviewBill), 'Bill'); }
               }
-              function buildBackupPayload() {
-                const phone = (loadBackupPhone() || loadShop().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
-                return JSON.stringify({ phone, savedAt: new Date().toISOString(), menu: loadMenu(), shop: loadShop(), bills: loadBills() }, null, 2);
-              }
-              function shareBackupFile() {
-                const phone = (loadBackupPhone() || loadShop().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
-                const fileName = `sai-bills-${phone}.json`;
-                const text = buildBackupPayload();
-                try {
-                  if (window.AndroidShare && window.AndroidShare.shareTextFile) {
-                    window.AndroidShare.shareTextFile(fileName, text);
-                    return;
-                  }
-                } catch {}
-                downloadBackupFile();
-              }
-              function copyPreviewText() { if (!activePreviewBill) return; copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
+              function copyPreviewText() { if (activePreviewBill) copyTextSafe(buildBillText(activePreviewBill), 'Bill text'); }
               function closePreview() { document.getElementById('preview-overlay').classList.remove('open'); }
-              function copyTextSafe(txt, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label + ':', txt)); else prompt(label + ':', txt); }
+              function copyTextSafe(txt, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(label + ' copied')).catch(() => prompt(label, txt)); else prompt(label, txt); }
+
+              function buildBackupPayload() { return JSON.stringify({ meta: loadMeta(), shop: loadShop(), menu: loadMenu(), stock: loadStock(), bills: loadBills(), savedAt: new Date().toISOString() }, null, 2); }
               function exportBackup() { copyTextSafe(buildBackupPayload(), 'Backup JSON'); }
               function downloadBackupFile() {
-                const phone = (loadBackupPhone() || loadShop().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
+                const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup';
                 const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
-                const url = URL.createObjectURL(blob); const a = document.createElement('a');
-                a.href = url; a.download = `sai-bills-${phone}-${new Date().toISOString().slice(0,10)}.json`;
-                document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
-                showToast('Backup JSON downloaded');
+                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sai-v3-${ph}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
               }
-              function copySummaryReport() {
-                const bills = loadBills();
-                const rev = bills.reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
-                const due = bills.filter(b => (b.status||'Paid') === 'Pending').reduce((s,b) => s + (Number(b.grandTotal)||0), 0);
-                copyTextSafe(`SAI Billing Summary\nTotal Bills: ${bills.length}\nRevenue: ₹${rev.toFixed(2)}\nUdhaar Due: ₹${due.toFixed(2)}`, 'Summary');
-              }
+              function shareBackupFile() { const ph = (loadMeta().phone || 'backup').replace(/[^0-9]/g, '') || 'backup'; try { window.AndroidShare.shareTextFile(`sai-v3-${ph}.json`, buildBackupPayload()); } catch { downloadBackupFile(); } }
               function toggleImportBox() { const el = document.getElementById('import-box'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
               function importBackup() {
                 try {
-                  const parsed = JSON.parse(document.getElementById('import-json').value);
-                  const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.bills) ? parsed.bills : null);
-                  if (!arr) return showToast('Invalid JSON');
-                  saveBillsList(arr);
-                  if (!Array.isArray(parsed) && Array.isArray(parsed.menu)) saveMenuList(parsed.menu);
-                  if (!Array.isArray(parsed) && parsed.phone) { localStorage.setItem(STORAGE_BACKUP_PHONE, String(parsed.phone)); document.getElementById('backup-phone').value = String(parsed.phone); }
-                  renderHistory(); renderMenu(); showToast('Restored (' + arr.length + ' bills)');
+                  const p = JSON.parse(document.getElementById('import-json').value);
+                  if (Array.isArray(p.bills)) saveBillsList(p.bills); else if (Array.isArray(p)) saveBillsList(p);
+                  if (Array.isArray(p.menu)) saveMenuList(p.menu);
+                  if (Array.isArray(p.stock)) saveStockList(p.stock);
+                  if (p.shop) saveJson(K_SHOP, p.shop);
+                  if (p.meta) saveJson(K_META, p.meta);
+                  renderHistory(); renderMenu(); renderStock(); showToast('All data restored!');
                 } catch { showToast('Invalid JSON'); }
               }
+
               function calcEmi() { const p = Math.max(0, parseFloat(document.getElementById('emi-principal').value)||0); const r = Math.max(0, parseFloat(document.getElementById('emi-rate').value)||0)/12/100; const n = Math.max(1, parseInt(document.getElementById('emi-months').value,10)||1); let emi = 0; if (p > 0) { if (r === 0) emi = p / n; else { const pw = Math.pow(1 + r, n); emi = (p * r * pw) / (pw - 1); } } const total = emi * n; document.getElementById('emi-monthly').textContent = '₹' + emi.toFixed(2); document.getElementById('emi-interest').textContent = '₹' + Math.max(0, total - p).toFixed(2); document.getElementById('emi-total').textContent = '₹' + total.toFixed(2); return { n, total }; }
-              function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); showToast('EMI sent to bill'); }
-              function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-              (function init() { const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name || 'SAI Billing'; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note; document.getElementById('backup-phone').value = loadBackupPhone() || s.phone || ''; const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port; startNewBill(true); refreshCustomerDatalist(); calcEmi(); })();
+              function sendEmiToBill() { const e = calcEmi(); startNewBill(false); currentItems.push({ name: `Loan EMI (${e.n}m)`, qty: 1, rate: Number(e.total.toFixed(2)) }); renderItems(); switchTab('billing'); }
+
+              (function init() {
+                const s = loadShop(); document.getElementById('shop-name').value = s.name; document.getElementById('shop-phone').value = s.phone; document.getElementById('shop-gstin').value = s.gstin; document.getElementById('shop-upi').value = s.upi || ''; document.getElementById('shop-upi-name').value = s.upiName || s.name; document.getElementById('shop-address').value = s.address; document.getElementById('shop-note').value = s.note;
+                const m = loadMeta(); document.getElementById('backup-phone').value = m.phone || ''; document.getElementById('backup-email').value = m.email || '';
+                const w = loadWifi(); document.getElementById('wifi-ip').value = w.ip; document.getElementById('wifi-port').value = w.port;
+                startNewBill(true); refreshCustomerDatalist(); calcEmi(); renderStock();
+              })();
             </script>
           </body>
           </html>
@@ -681,8 +851,8 @@ jobs:
               applicationId "com.futurecalculator.app"
               minSdk 24
               targetSdk 34
-              versionCode 6
-              versionName "2.2"
+              versionCode 7
+              versionName "3.0"
             }
             buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -711,6 +881,7 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+            <uses-permission android:name="android.permission.RECORD_AUDIO" />
             <uses-feature android:name="android.hardware.usb.host" android:required="false" />
             <application
                 android:allowBackup="true"
@@ -732,9 +903,7 @@ jobs:
                   android:authorities="${applicationId}.fileprovider"
                   android:exported="false"
                   android:grantUriPermissions="true">
-                <meta-data
-                    android:name="android.support.FILE_PROVIDER_PATHS"
-                    android:resource="@xml/file_paths" />
+                <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
               </provider>
             </application>
           </manifest>
@@ -755,10 +924,13 @@ jobs:
           cat << 'EOF' > android_build/app/src/main/java/com/futurecalculator/app/MainActivity.kt
           package com.futurecalculator.app
 
+          import android.Manifest
           import android.annotation.SuppressLint
+          import android.app.Activity
           import android.app.PendingIntent
           import android.content.Context
           import android.content.Intent
+          import android.content.pm.PackageManager
           import android.graphics.Bitmap
           import android.graphics.Color
           import android.hardware.usb.UsbConstants
@@ -769,6 +941,7 @@ jobs:
           import android.os.Bundle
           import android.print.PrintAttributes
           import android.print.PrintManager
+          import android.speech.RecognizerIntent
           import android.speech.tts.TextToSpeech
           import android.util.Base64
           import android.webkit.JavascriptInterface
@@ -778,6 +951,8 @@ jobs:
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
           import androidx.core.content.FileProvider
           import com.google.zxing.BarcodeFormat
           import com.google.zxing.EncodeHintType
@@ -794,22 +969,18 @@ jobs:
               private lateinit var webView: WebView
               private var tts: TextToSpeech? = null
               private var ttsReady = false
+              private val REQ_VOICE = 901
+              private val REQ_MIC = 902
 
               inner class QrBridge {
                   @JavascriptInterface
                   fun makeQrBase64(text: String, size: Int): String {
                       return try {
                           val s = size.coerceIn(120, 600)
-                          val hints = mapOf(EncodeHintType.MARGIN to 1)
-                          val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, s, s, hints)
+                          val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, s, s, mapOf(EncodeHintType.MARGIN to 1))
                           val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
-                          for (x in 0 until s) {
-                              for (y in 0 until s) {
-                                  bmp.setPixel(x, y, if (matrix[x, y]) Color.parseColor("#0F172A") else Color.WHITE)
-                              }
-                          }
-                          val baos = ByteArrayOutputStream()
-                          bmp.compress(Bitmap.CompressFormat.PNG, 100, baos)
+                          for (x in 0 until s) for (y in 0 until s) bmp.setPixel(x, y, if (matrix[x, y]) Color.parseColor("#0F172A") else Color.WHITE)
+                          val baos = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, baos)
                           Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
                       } catch (_: Exception) { "" }
                   }
@@ -820,14 +991,54 @@ jobs:
                   fun speak(msg: String): String {
                       runOnUiThread {
                           try {
-                              val engine = tts
-                              if (engine != null && ttsReady) {
-                                  engine.setSpeechRate(0.95f)
-                                  engine.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "sai_pay")
+                              val e = tts
+                              if (e != null && ttsReady) {
+                                  e.setSpeechRate(0.92f)
+                                  e.setPitch(1.05f)
+                                  val params = Bundle()
+                                  params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+                                  e.speak(msg, TextToSpeech.QUEUE_FLUSH, params, "sai_pay")
                               }
                           } catch (_: Exception) {}
                       }
                       return if (ttsReady) "ok" else "tts_not_ready"
+                  }
+
+                  @JavascriptInterface
+                  fun listen() {
+                      runOnUiThread {
+                          if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                              ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+                              return@runOnUiThread
+                          }
+                          launchRecognizer()
+                      }
+                  }
+              }
+
+              private fun launchRecognizer() {
+                  try {
+                      val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Order bolein: e.g. 2 chai 1 samosa cash")
+                      }
+                      startActivityForResult(intent, REQ_VOICE)
+                  } catch (_: Exception) {}
+              }
+
+              override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                  if (requestCode == REQ_MIC && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) launchRecognizer()
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+                  super.onActivityResult(requestCode, resultCode, data)
+                  if (requestCode == REQ_VOICE && resultCode == Activity.RESULT_OK && data != null) {
+                      val list = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                      val spoken = (list?.firstOrNull() ?: "").replace("'", "\\'")
+                      webView.post { webView.evaluateJavascript("window.onVoiceOrderResult('$spoken')", null) }
                   }
               }
 
@@ -836,8 +1047,7 @@ jobs:
                   fun printPage() {
                       runOnUiThread {
                           val pm = getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return@runOnUiThread
-                          val jobName = "Future_Calculator_Bill"
-                          pm.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().build())
+                          pm.print("Future_Calculator_Bill", webView.createPrintDocumentAdapter("Future_Calculator_Bill"), PrintAttributes.Builder().build())
                       }
                   }
               }
@@ -846,25 +1056,20 @@ jobs:
                   @JavascriptInterface
                   fun printRaw(ip: String, port: Int, text: String): String {
                       return try {
-                          Socket().use { socket ->
-                              socket.connect(InetSocketAddress(ip, port), 3500)
-                              socket.soTimeout = 3500
-                              val out = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
-                              out.write("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000")
-                              out.flush()
+                          Socket().use { s ->
+                              s.connect(InetSocketAddress(ip, port), 3500); s.soTimeout = 3500
+                              val out = OutputStreamWriter(s.getOutputStream(), Charsets.UTF_8)
+                              out.write("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000"); out.flush()
                           }
                           "Wi-Fi print sent to $ip:$port"
-                      } catch (e: Exception) { "Wi-Fi error: ${e.message ?: "connect failed"}" }
+                      } catch (e: Exception) { "Wi-Fi error: ${e.message ?: "failed"}" }
                   }
-
                   @JavascriptInterface
                   fun scanSubnet(baseIp: String, port: Int): String {
-                      val parts = baseIp.split(".")
-                      if (parts.size != 4) return "none"
-                      val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
-                      for (host in listOf(100, 101, 1, 200, 250, 254, 10, 50, 80, 120)) {
-                          val target = "$prefix$host"
-                          try { Socket().use { s -> s.connect(InetSocketAddress(target, port), 220); return target } } catch (_: Exception) {}
+                      val p = baseIp.split("."); if (p.size != 4) return "none"
+                      val prefix = "${p[0]}.${p[1]}.${p[2]}."
+                      for (h in listOf(100, 101, 1, 200, 250, 254, 10, 50, 80, 120)) {
+                          val t = "$prefix$h"; try { Socket().use { s -> s.connect(InetSocketAddress(t, port), 200); return t } } catch (_: Exception) {}
                       }
                       return "none"
                   }
@@ -873,29 +1078,27 @@ jobs:
               inner class UsbPrintBridge {
                   @JavascriptInterface
                   fun printUsb(text: String): String {
-                      val usbManager = getSystemService(Context.USB_SERVICE) as? UsbManager ?: return "USB unavailable"
-                      val device: UsbDevice = usbManager.deviceList.values.firstOrNull() ?: return "No USB printer connected"
-                      if (!usbManager.hasPermission(device)) {
+                      val mgr = getSystemService(Context.USB_SERVICE) as? UsbManager ?: return "USB unavailable"
+                      val dev: UsbDevice = mgr.deviceList.values.firstOrNull() ?: return "No USB printer"
+                      if (!mgr.hasPermission(dev)) {
                           val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-                          val pi = PendingIntent.getBroadcast(this@MainActivity, 0, Intent("com.futurecalculator.USB_PERM"), flags)
-                          usbManager.requestPermission(device, pi)
-                          return "USB permission requested, tap again"
+                          mgr.requestPermission(dev, PendingIntent.getBroadcast(this@MainActivity, 0, Intent("com.futurecalculator.USB_PERM"), flags))
+                          return "USB permission requested"
                       }
-                      for (i in 0 until device.interfaceCount) {
-                          val intf = device.getInterface(i)
+                      for (i in 0 until dev.interfaceCount) {
+                          val intf = dev.getInterface(i)
                           for (e in 0 until intf.endpointCount) {
                               val ep = intf.getEndpoint(e)
                               if (ep.type == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.direction == UsbConstants.USB_DIR_OUT) {
-                                  val conn = usbManager.openDevice(device) ?: return "USB open failed"
-                                  conn.claimInterface(intf, true)
+                                  val c = mgr.openDevice(dev) ?: return "USB open failed"
+                                  c.claimInterface(intf, true)
                                   val bytes = ("\u001B\u0040" + text + "\u001D\u0056\u0042\u0000").toByteArray(Charsets.UTF_8)
-                                  conn.bulkTransfer(ep, bytes, bytes.size, 3000)
-                                  conn.releaseInterface(intf); conn.close()
+                                  c.bulkTransfer(ep, bytes, bytes.size, 3000); c.releaseInterface(intf); c.close()
                                   return "USB OTG print sent"
                               }
                           }
                       }
-                      return "No bulk OUT endpoint found"
+                      return "No bulk OUT endpoint"
                   }
               }
 
@@ -905,35 +1108,24 @@ jobs:
                       runOnUiThread {
                           try {
                               val dir = File(cacheDir, "bills").apply { mkdirs() }
-                              val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-                              val file = File(dir, if (safeName.endsWith(".jpg", true)) safeName else "$safeName.jpg")
+                              val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                              val file = File(dir, if (safe.endsWith(".jpg", true)) safe else "$safe.jpg")
                               FileOutputStream(file).use { it.write(Base64.decode(base64Jpg, Base64.DEFAULT)) }
                               val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
-                              val intent = Intent(Intent.ACTION_SEND).apply {
-                                  type = "image/jpeg"
-                                  putExtra(Intent.EXTRA_STREAM, uri)
-                                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                              }
-                              startActivity(Intent.createChooser(intent, "Share Bill (JPG)"))
+                              startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "image/jpeg"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }, "Share Bill"))
                           } catch (_: Exception) {}
                       }
                   }
-
                   @JavascriptInterface
                   fun shareTextFile(fileName: String, content: String) {
                       runOnUiThread {
                           try {
                               val dir = File(cacheDir, "bills").apply { mkdirs() }
-                              val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-                              val file = File(dir, if (safeName.endsWith(".json", true)) safeName else "$safeName.json")
+                              val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                              val file = File(dir, if (safe.endsWith(".json", true)) safe else "$safe.json")
                               file.writeText(content, Charsets.UTF_8)
                               val uri = FileProvider.getUriForFile(this@MainActivity, "${packageName}.fileprovider", file)
-                              val intent = Intent(Intent.ACTION_SEND).apply {
-                                  type = "application/json"
-                                  putExtra(Intent.EXTRA_STREAM, uri)
-                                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                              }
-                              startActivity(Intent.createChooser(intent, "Share Backup File"))
+                              startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "application/json"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }, "Share Backup"))
                           } catch (_: Exception) {}
                       }
                   }
@@ -943,20 +1135,16 @@ jobs:
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
-                  tts = TextToSpeech(this) { status ->
-                      if (status == TextToSpeech.SUCCESS) {
-                          val res = tts?.setLanguage(Locale("en", "IN"))
-                          if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                              tts?.language = Locale.US
-                          }
+                  tts = TextToSpeech(this) { st ->
+                      if (st == TextToSpeech.SUCCESS) {
+                          val r = tts?.setLanguage(Locale("en", "IN"))
+                          if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts?.language = Locale.US
                           ttsReady = true
                       }
                   }
                   webView = findViewById(R.id.futureCalcWebView)
-                  val settings: WebSettings = webView.settings
-                  settings.javaScriptEnabled = true
-                  settings.domStorageEnabled = true
-                  settings.allowFileAccess = true
+                  val st: WebSettings = webView.settings
+                  st.javaScriptEnabled = true; st.domStorageEnabled = true; st.allowFileAccess = true
                   webView.addJavascriptInterface(QrBridge(), "AndroidQr")
                   webView.addJavascriptInterface(VoiceBridge(), "AndroidVoice")
                   webView.addJavascriptInterface(PrintBridge(), "AndroidPrint")
@@ -977,15 +1165,9 @@ jobs:
                   webView.loadUrl("file:///android_asset/index.html")
               }
 
-              override fun onDestroy() {
-                  tts?.stop(); tts?.shutdown()
-                  super.onDestroy()
-              }
-
+              override fun onDestroy() { tts?.stop(); tts?.shutdown(); super.onDestroy() }
               @Deprecated("Deprecated in Java")
-              override fun onBackPressed() {
-                  if (this::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
-              }
+              override fun onBackPressed() { if (this::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed() }
           }
           EOF
 
@@ -1004,9 +1186,7 @@ jobs:
           from PIL import Image
           import os
           src = Image.open(os.environ["ICON_SRC"]).convert("RGB")
-          w, h = src.size
-          px = src.load()
-          bg = px[0, 0]
+          w, h = src.size; px = src.load(); bg = px[0, 0]
           def diff(a, b): return abs(a[0]-b[0]) + abs(a[1]-b[1]) + abs(a[2]-b[2])
           min_x, min_y, max_x, max_y = w, h, 0, 0
           for y in range(h):
@@ -1015,15 +1195,14 @@ jobs:
                       min_x, min_y = min(min_x, x), min(min_y, y)
                       max_x, max_y = max(max_x, x), max(max_y, y)
           cropped = src.crop((min_x, min_y, max_x + 1, max_y + 1)) if (max_x > min_x and max_y > min_y) else src
-          side = min(cropped.size)
-          left = (cropped.width - side) // 2; top = (cropped.height - side) // 2
+          side = min(cropped.size); left = (cropped.width - side) // 2; top = (cropped.height - side) // 2
           sq = cropped.crop((left, top, left + side, top + side))
           for folder, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
               out_dir = f"android_build/app/src/main/res/mipmap-{folder}"
               os.makedirs(out_dir, exist_ok=True)
-              resized = sq.resize((sz, sz), Image.Resampling.LANCZOS)
-              resized.save(f"{out_dir}/ic_launcher.png", "PNG")
-              resized.save(f"{out_dir}/ic_launcher_round.png", "PNG")
+              r = sq.resize((sz, sz), Image.Resampling.LANCZOS)
+              r.save(f"{out_dir}/ic_launcher.png", "PNG")
+              r.save(f"{out_dir}/ic_launcher_round.png", "PNG")
           PYEOF
           elif python3 -c "from PIL import Image, ImageDraw" >/dev/null 2>&1; then
             python3 - << 'PYEOF'
@@ -1041,9 +1220,7 @@ jobs:
           PYEOF
           else
             for d in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-              folder="${d%%:*}"
-              out_dir="android_build/app/src/main/res/mipmap-${folder}"
-              mkdir -p "$out_dir"
+              folder="${d%%:*}"; out_dir="android_build/app/src/main/res/mipmap-${folder}"; mkdir -p "$out_dir"
               printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc`\xf8\xcf\xc0\x00\x00\x03\x01\x01\x00\x18\xdd\x8d\xb0\x00\x00\x00\x00IEND\xaeB`\x82' > "$out_dir/ic_launcher.png"
               cp "$out_dir/ic_launcher.png" "$out_dir/ic_launcher_round.png"
             done
